@@ -38,8 +38,9 @@ input[type=text]{width:100%;background:#141414;border:1px solid var(--line2);col
 .chk input{margin-top:3px;accent-color:var(--ph)}
 .btns{display:flex;gap:8px}.btns button{flex:1}
 .mo{display:none}
-@media(hover:none) and (pointer:coarse){.pc{display:none}.mo{display:inline}}
-@media(max-width:520px),(hover:none) and (pointer:coarse){.scope:has(#ovOver:not(.hidden)){overflow:hidden}.scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}#ovOver{position:relative;overflow:visible}}
+.touch .pc{display:none}.touch .mo{display:inline}
+@media(max-width:520px){.scope:has(#ovOver:not(.hidden)){overflow:hidden}.scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}#ovOver{position:relative;overflow:visible}}
+.touch .scope:has(#ovOver:not(.hidden)){overflow:hidden}.touch .scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}.touch #ovOver{position:relative;overflow:visible}
 .mus{display:flex;gap:12px;align-items:stretch;margin-bottom:8px;border:1px solid #d9b45f55;background:#101010}
 .por{position:relative;flex:none;width:76px;height:76px;overflow:hidden;background:linear-gradient(#1f1f1f,#101010)}
 .por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
@@ -53,29 +54,32 @@ input[type=text]{width:100%;background:#141414;border:1px solid var(--line2);col
 .mus.jolt{animation:jolt .3s}
 @keyframes jolt{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.mus.jolt{animation:none}}
-@media(min-width:880px) and (max-width:1099px) and (pointer:fine){.play,.hud{max-width:calc(100svh - 250px);min-width:340px;margin-left:auto;margin-right:auto}}
-@media(min-width:1100px) and (pointer:fine){
-  .play{display:grid;grid-template-columns:240px minmax(0,calc(100svh - 170px));justify-content:center;align-items:stretch;gap:12px}
-  .hud{max-width:calc(100svh + 82px);margin:0 auto}
-  .mus{flex-direction:column;margin:0;gap:0}
-  .por{width:100%;height:auto;flex:1;min-height:300px}
-  .ph span{display:block}.ph svg{width:96px}
-  .say{align-self:stretch;padding:12px 14px 14px;min-height:104px;border-top:1px solid #d9b45f55}
+@media(min-width:880px) and (max-width:1099px){body:not(.touch) :is(.play,.hud){max-width:calc(100svh - 250px);min-width:340px;margin-left:auto;margin-right:auto}}
+@media(min-width:1100px){
+  body:not(.touch) .play{display:grid;grid-template-columns:240px minmax(0,calc(100svh - 170px));justify-content:center;align-items:stretch;gap:12px}
+  body:not(.touch) .hud{max-width:calc(100svh + 82px);margin:0 auto}
+  body:not(.touch) .mus{flex-direction:column;margin:0;gap:0}
+  body:not(.touch) .por{width:100%;height:auto;flex:1;min-height:300px}
+  body:not(.touch) .ph span{display:block}body:not(.touch) .ph svg{width:96px}
+  body:not(.touch) .say{align-self:stretch;padding:12px 14px 14px;min-height:104px;border-top:1px solid #d9b45f55}
 }
 .pad{display:none;position:relative;height:150px;border:1px solid var(--line2);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pad span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;color:var(--dim);pointer-events:none}
 .pad i{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border:1px solid var(--dim);border-radius:50%;pointer-events:none}
 .pad i::after{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--ph);opacity:.55;transform:translate(var(--x,0px),var(--y,0px))}
-@media(hover:none) and (pointer:coarse){
-  .wrap{grid-template-columns:minmax(0,1fr)}
-  .playing .pad{display:block}
-  .playing .play{display:grid;grid-template:"m" auto "s" auto "l" auto/minmax(0,1fr);gap:8px}
-  .playing .mus{grid-area:m;margin:0}.playing .scope{grid-area:s}#padM{grid-area:l}
-}
-@media(hover:none) and (pointer:coarse) and (orientation:landscape){
-  .playing .play{grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100svh - 50px),62vw)}
-  .scope:has(#ovStart:not(.hidden)){overflow:hidden}.scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}#ovStart{position:relative}
-  .playing .pad{height:auto}.playing .pad i{top:62%}
+.touch .wrap{grid-template-columns:minmax(0,1fr)}
+.touch .pad{display:block;margin-top:8px}
+.touch .scope:has(#ovOver:not(.hidden)) ~ .pad{display:none}
+.touch.playing header,.touch.playing .board{display:none}
+.touch.playing .wrap{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.touch.playing .play{display:grid;grid-template:"m" auto "s" auto "l" auto/minmax(0,1fr);gap:8px}
+.touch.playing .mus{grid-area:m;margin:0}.touch.playing .pad{grid-area:l;margin:0}
+.touch.playing .scope{grid-area:s;justify-self:center;width:100%;max-width:max(200px,calc(100vh - 300px));max-width:max(200px,calc(100svh - 300px))}
+@media(orientation:landscape){
+  .touch.playing .play{grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100vh - 50px),62vw);grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100svh - 50px),62vw)}
+  .touch.playing .scope{max-width:none}
+  .touch .scope:has(#ovStart:not(.hidden)){overflow:hidden}.touch .scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}.touch #ovStart{position:relative}
+  .touch.playing .pad{height:auto}.touch.playing .pad i{top:62%}
 }
 #fmsg{min-height:18px;margin:6px 0 0;font-size:12.5px;text-align:center;color:var(--amber)}
 .board{border:1px solid var(--line2);background:var(--panel);padding:14px}
@@ -95,6 +99,14 @@ li.g3{border-color:#9a9a9a}li.g3 .r{color:#9a9a9a}
 </style>
 </head>
 <body>
+<script>
+// 터치 기기 판정. 일부 안드로이드는 CSS 의 hover/pointer 값이 PC 처럼 나오므로 여러 방법으로 확인하고, 실제로 터치하면 바로 전환
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) || matchMedia('(pointer:coarse)').matches;
+document.body.classList.toggle('touch', MOBILE);
+addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') document.body.classList.add('touch'); else if (e.pointerType === 'mouse' && !MOBILE) document.body.classList.remove('touch');
+}, true);
+</script>
 <main class="wrap">
   <header>
     <h1>VALKYRIE</h1>
@@ -167,8 +179,8 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const S = 600, C = 300, R = 280, TAU = Math.PI * 2;
 let k = 1;
-function fit(){ const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(cv.clientWidth * dpr); k = cv.width / S; }
-addEventListener('resize', fit); fit();
+function fit(){ const w = Math.round(cv.clientWidth * Math.min(window.devicePixelRatio || 1, 2)); if (w && w !== cv.width) cv.width = cv.height = w; k = cv.width / S; }
+new ResizeObserver(fit).observe(cv); fit();
 
 /* ---------- 머스탱: 표정과 대사 ----------
    그림: mustang 폴더에 calm.png, battle.png ... 를 넣으면 자동으로 나타납니다. 없는 표정은 calm 으로 대신합니다.
@@ -280,7 +292,7 @@ function start(){
   reset(); g.mode = 'play'; sayUntil = 0; say('start'); document.activeElement.blur();
   $('ovStart').classList.add('hidden'); $('ovOver').classList.add('hidden');
   document.body.classList.add('playing'); fit();
-  if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.querySelector('.hud').scrollIntoView({block:'start'});
+  if (document.body.classList.contains('touch')) scrollTo(0, 0);
 }
 
 /* ---------- 게임 로직 ---------- */

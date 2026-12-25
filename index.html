@@ -9,46 +9,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#03100b;--panel:#06180f;--line:#12503380;--line2:#125033;--ph:#5dff9a;--dim:#2f9a63;--amber:#ffb347;--red:#ff4d3d;--text:#cfffe3;--gold:#d9b45f;color-scheme:dark}
+:root{--bg:#0c0c0c;--panel:#151515;--line:#3d3d3d80;--line2:#3d3d3d;--ph:#f2f2f2;--dim:#8f8f8f;--amber:#d9b45f;--text:#e6e6e6;--gold:#d9b45f;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1340px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px}
-header h1{margin:0;font:400 28px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:var(--ph);text-shadow:0 0 12px #5dff9a66}
+header h1{margin:0;font:400 28px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:var(--ph);text-shadow:0 0 12px #ffffff33}
 header p{margin:6px 0 0;font-size:13px;color:var(--dim)}
 .mono{font-family:"Share Tech Mono","Noto Sans KR",monospace}
 .hud{display:flex;justify-content:space-between;gap:8px;padding:0 2px 8px;font-size:14px;color:var(--dim)}
 .hud b{color:var(--ph);font-weight:400;font-size:18px;margin-left:4px}
-.scope{position:relative;border:1px solid var(--line2);background:#020c08;box-shadow:inset 0 0 40px #000,0 0 24px #0c3a2540}
+.scope{position:relative;border:1px solid var(--line2);background:#080808;box-shadow:inset 0 0 40px #000,0 0 24px #00000080}
 canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;user-select:none}
-.ov{position:absolute;inset:0;display:flex;overflow:auto;background:#020c08e6}
+.ov{position:absolute;inset:0;display:flex;overflow:auto;background:#080808e6}
 .ov.hidden{display:none}
 .card{margin:auto;width:min(340px,92%);padding:16px 0;text-align:center}
 .card h2{margin:0 0 6px;font:400 22px "Share Tech Mono","Noto Sans KR",monospace;letter-spacing:.08em;color:var(--ph)}
-.card p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#9fd8b8}
-.big{font:400 46px/1 "Share Tech Mono",monospace;color:var(--ph);margin:4px 0 12px;text-shadow:0 0 14px #5dff9a66}
-button{font:700 15px "Noto Sans KR",sans-serif;background:var(--ph);color:#03100b;border:0;padding:11px 20px;cursor:pointer;min-height:44px}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#b8b8b8}
+.big{font:400 46px/1 "Share Tech Mono",monospace;color:var(--ph);margin:4px 0 12px;text-shadow:0 0 14px #ffffff33}
+button{font:700 15px "Noto Sans KR",sans-serif;background:var(--ph);color:#0c0c0c;border:0;padding:11px 20px;cursor:pointer;min-height:44px}
 button.ghost{background:transparent;color:var(--ph);border:1px solid var(--dim)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 form{display:grid;gap:10px;text-align:left}
 label{display:grid;gap:4px;font-size:13px}
 label small{color:var(--dim);font-size:11.5px}
-input[type=text]{width:100%;background:#031109;border:1px solid var(--line2);color:var(--text);padding:10px;font:inherit;font-size:16px}
-.chk{grid-template-columns:auto 1fr;align-items:start;gap:8px;font-size:12px;color:#9fd8b8}
+input[type=text]{width:100%;background:#141414;border:1px solid var(--line2);color:var(--text);padding:10px;font:inherit;font-size:16px}
+.chk{grid-template-columns:auto 1fr;align-items:start;gap:8px;font-size:12px;color:#b8b8b8}
 .chk input{margin-top:3px;accent-color:var(--ph)}
 .btns{display:flex;gap:8px}.btns button{flex:1}
 .mo{display:none}
 @media(hover:none) and (pointer:coarse){.pc{display:none}.mo{display:inline}}
 @media(max-width:520px),(hover:none) and (pointer:coarse){.scope:has(#ovOver:not(.hidden)){overflow:hidden}.scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}#ovOver{position:relative;overflow:visible}}
-.mus{display:flex;gap:12px;align-items:stretch;margin-bottom:8px;border:1px solid #d9b45f55;background:#0b0f0a}
-.por{position:relative;flex:none;width:76px;height:76px;overflow:hidden;background:linear-gradient(#1a1a12,#0b0f0a)}
+.mus{display:flex;gap:12px;align-items:stretch;margin-bottom:8px;border:1px solid #d9b45f55;background:#101010}
+.por{position:relative;flex:none;width:76px;height:76px;overflow:hidden;background:linear-gradient(#1f1f1f,#101010)}
 .por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;font-size:12px;color:#a98f55;text-align:center}
 .ph svg{width:44px;fill:#d9b45f22;stroke:var(--gold);stroke-width:1.4}
 .ph span{display:none}
 .say{align-self:center;padding:8px 12px 8px 0;min-width:0}
 .say b{display:block;font-size:12.5px;color:var(--gold)}
-.say p{margin:2px 0 0;font-size:15px;line-height:1.4;color:#f3ead2;word-break:keep-all}
+.say p{margin:2px 0 0;font-size:15px;line-height:1.4;color:#f2f2f2;word-break:keep-all}
 #dday{color:var(--gold);font-size:14px}
 .mus.jolt{animation:jolt .3s}
 @keyframes jolt{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
@@ -82,13 +82,13 @@ input[type=text]{width:100%;background:#031109;border:1px solid var(--line2);col
 .board h2{margin:0;font:400 20px "Share Tech Mono","Noto Sans KR",monospace;letter-spacing:.1em;color:var(--ph)}
 .board .note{margin:4px 0 10px;font-size:12.5px;color:var(--amber)}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-li{display:grid;grid-template-columns:2.4em 1fr auto;gap:8px;padding:8px 10px;background:#04120b;border-left:3px solid var(--line2);font-size:15px}
+li{display:grid;grid-template-columns:2.4em 1fr auto;gap:8px;padding:8px 10px;background:#101010;border-left:3px solid var(--line2);font-size:15px}
 li .r{font-family:"Share Tech Mono",monospace;color:var(--dim)}
 li .s{font-family:"Share Tech Mono",monospace;color:var(--ph)}
 li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li.g1{border-color:#ffd166}li.g1 .r{color:#ffd166}
-li.g2{border-color:#d4e6dc}li.g2 .r{color:#d4e6dc}
-li.g3{border-color:#d8935a}li.g3 .r{color:#d8935a}
+li.g1{border-color:#d9b45f}li.g1 .r{color:#d9b45f}
+li.g2{border-color:#e0e0e0}li.g2 .r{color:#e0e0e0}
+li.g3{border-color:#9a9a9a}li.g3 .r{color:#9a9a9a}
 #bstat{margin:10px 0 0;font-size:12.5px;color:var(--dim)}
 @media(min-width:880px){.wrap{grid-template-columns:minmax(0,1fr) 320px;align-items:start}header{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -224,9 +224,9 @@ const SHAPE = {
   h: new Path2D('M30 0 L22 -7 L10 -9 L8 -14 L-4 -14 L-6 -9 L-20 -8 L-27 -12 L-29 -4 L-29 4 L-27 12 L-20 8 L-6 9 L-4 14 L8 14 L10 9 L22 7 Z')
 };
 const TYPES = {
-  s:{r:11, hp:1, v:58,  pts:20, c:'#ffb347', cd:2.3},
-  f:{r:12, hp:2, v:125, pts:40, c:'#ff8a4c', cd:2.0},
-  h:{r:20, hp:8, v:24,  pts:90, c:'#ffd166', cd:3.2}
+  s:{r:11, hp:1, v:58,  pts:20, c:'#b4b4b4', cd:2.3},
+  f:{r:12, hp:2, v:125, pts:40, c:'#d2d2d2', cd:2.0},
+  h:{r:20, hp:8, v:24,  pts:90, c:'#ededed', cd:3.2}
 };
 const HIT = 4;            // 플레이어 피격 판정 반지름 (전함 중앙의 흰 점)
 const EDGE = R - 16;      // 플레이어 이동 한계
@@ -314,12 +314,12 @@ function kill(f){
   g.combo = (g.t - g.lastKill < 2.5) ? g.combo + 1 : 1; g.lastKill = g.t;
   g.score += f.pts * mult();
   if (f.ty === 'h') say('heavy'); else if (mult() > m0) say('combo');
-  g.fx.push({x:f.x, y:f.y, t:0, m:.5, r:f.r * 2.6, c:'93,255,154'}, {x:f.x, y:f.y, t:0, m:.3, r:f.r * 1.5, c:'255,240,200'});
+  g.fx.push({x:f.x, y:f.y, t:0, m:.5, r:f.r * 2.6, c:'255,255,255'}, {x:f.x, y:f.y, t:0, m:.3, r:f.r * 1.5, c:'217,180,95'});
 }
 const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
 function hurt(){
   g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 1.8;
-  g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,77,61'});
+  g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,255,255'});
   g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
 }
 function movePlayer(dt){
@@ -379,7 +379,7 @@ function update(dt){
     s.x += Math.cos(s.a) * 260 * dt; s.y += Math.sin(s.a) * 260 * dt;
     for (const f of g.foes) if (f.hp > 0 && dist(f, s) < f.r + 3){
       f.hp -= .5; f.hit = .08; s.dead = true;
-      g.fx.push({x:s.x, y:s.y, t:0, m:.2, r:8, c:'255,240,200'});
+      g.fx.push({x:s.x, y:s.y, t:0, m:.2, r:8, c:'217,180,95'});
       if (f.hp <= 0) kill(f);
       break;
     }
@@ -409,19 +409,19 @@ function endGame(){
 /* ---------- 그리기 ---------- */
 function ship(path, x, y, ang, color, fill, scale = 1){
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(scale, scale);
-  ctx.fillStyle = '#031209'; ctx.fill(path);
+  ctx.fillStyle = '#0b0b0b'; ctx.fill(path);
   ctx.fillStyle = color + fill; ctx.fill(path);
   ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke(path);
 }
 function draw(){
   ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.fillStyle = '#020c08'; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = '#080808'; ctx.fillRect(0, 0, S, S);
   ctx.save(); ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.clip();
   const bg = ctx.createRadialGradient(C, C, 0, C, C, R);
-  bg.addColorStop(0, '#07261a'); bg.addColorStop(1, '#031209');
+  bg.addColorStop(0, '#1d1d1d'); bg.addColorStop(1, '#0b0b0b');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
   // 거리 링 + 십자선
-  ctx.strokeStyle = '#12503399'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#4a4a4a99'; ctx.lineWidth = 1;
   for (let i = 1; i <= 4; i++){ ctx.beginPath(); ctx.arc(C, C, R * i / 4, 0, TAU); ctx.stroke(); }
   const q = R * .707;
   ctx.beginPath(); ctx.moveTo(C - R, C); ctx.lineTo(C + R, C); ctx.moveTo(C, C - R); ctx.lineTo(C, C + R);
@@ -429,62 +429,62 @@ function draw(){
   // 스윕 (탄환이 묻히지 않도록 은은하게)
   if (ctx.createConicGradient){
     const cg = ctx.createConicGradient(g.sweep - 1.1, C, C), e = 1.1 / TAU;
-    cg.addColorStop(0, 'rgba(93,255,154,0)'); cg.addColorStop(e, 'rgba(93,255,154,.2)');
-    cg.addColorStop(e + .0005, 'rgba(93,255,154,0)'); cg.addColorStop(1, 'rgba(93,255,154,0)');
+    cg.addColorStop(0, 'rgba(255,255,255,0)'); cg.addColorStop(e, 'rgba(255,255,255,.15)');
+    cg.addColorStop(e + .0005, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = cg; ctx.fillRect(0, 0, S, S);
   }
-  ctx.strokeStyle = '#5dff9a77'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#ffffff77'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(C, C); ctx.lineTo(C + Math.cos(g.sweep) * R, C + Math.sin(g.sweep) * R); ctx.stroke();
   const p = g.p;
   // 마우스 조준점
   if (g.mode === 'play' && g.mouse && (!g.tap || g.fire)){
     if (g.tap){ // 손가락에 가려지므로 조준 방향을 점선으로 표시
-      ctx.setLineDash([3, 8]); ctx.strokeStyle = '#5dff9a88'; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(g.aim) * 26, p.y + Math.sin(g.aim) * 26); ctx.lineTo(p.x + Math.cos(g.aim) * 600, p.y + Math.sin(g.aim) * 600); ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash([3, 8]); ctx.strokeStyle = '#d9b45f88'; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(g.aim) * 26, p.y + Math.sin(g.aim) * 26); ctx.lineTo(p.x + Math.cos(g.aim) * 600, p.y + Math.sin(g.aim) * 600); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.strokeStyle = '#5dff9a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(g.mouse.x, g.mouse.y, 8, 0, TAU);
+    ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(g.mouse.x, g.mouse.y, 8, 0, TAU);
     for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(g.mouse.x + a * 5, g.mouse.y + b * 5); ctx.lineTo(g.mouse.x + a * 13, g.mouse.y + b * 13); }
     ctx.stroke();
   }
   // 적
   for (const f of g.foes){
     const T = TYPES[f.ty];
-    ship(SHAPE[f.ty], f.x, f.y, f.ang, f.hit > 0 ? '#ffffff' : T.c, '30');
+    ship(SHAPE[f.ty], f.x, f.y, f.ang, f.hit > 0 ? '#d9b45f' : T.c, '30');
     if (f.ty === 'h'){ ctx.lineWidth = 1.2; for (const x of [-16, 0, 14]){ ctx.beginPath(); ctx.arc(x, 0, 3.4, 0, TAU); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.stroke(); } }
     else { ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); }
     ctx.restore();
-    if (f.ty === 'h'){ ctx.fillStyle = '#ffd16633'; ctx.fillRect(f.x - 20, f.y + 34, 40, 3); ctx.fillStyle = T.c; ctx.fillRect(f.x - 20, f.y + 34, 40 * Math.max(0, f.hp / f.max), 3); }
+    if (f.ty === 'h'){ ctx.fillStyle = '#ffffff33'; ctx.fillRect(f.x - 20, f.y + 34, 40, 3); ctx.fillStyle = T.c; ctx.fillRect(f.x - 20, f.y + 34, 40 * Math.max(0, f.hp / f.max), 3); }
     if (f.cd < .35 && dist(f, {x:C, y:C}) < R - 6){ // 발사 예고
-      ctx.strokeStyle = '#ff4d3daa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 4 + Math.max(0, f.cd) * 40, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 4 + Math.max(0, f.cd) * 40, 0, TAU); ctx.stroke();
     }
   }
   // 아군 포탄
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#b8ffd2'; ctx.beginPath();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#f0cf80'; ctx.beginPath();
   for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 11, s.y - Math.sin(s.a) * 11); ctx.lineTo(s.x, s.y); } ctx.stroke();
   // 폭발
   for (const e of g.fx){ const u = e.t / e.m; ctx.strokeStyle = `rgba(${e.c},${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
   // 플레이어 전함
   if (g.mode !== 'over' && !(g.inv > 0 && Math.floor(g.t * 12) % 2)){
-    ship(SHAPE.player, p.x, p.y, g.aim, '#5dff9a', '40');
-    ctx.strokeStyle = ctx.fillStyle = '#d9b45f'; ctx.lineWidth = 1.4; for (const x of [-13, 11]){ ctx.beginPath(); ctx.arc(x, 0, 2.4, 0, TAU); ctx.fill(); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.stroke(); }   // 포탑
-    if (p.mv){ const l = 7 + Math.random() * 6; ctx.fillStyle = '#ffb347'; ctx.beginPath(); for (const y of [-3, 3]){ ctx.moveTo(-23, y - 1.8); ctx.lineTo(-23 - l, y); ctx.lineTo(-23, y + 1.8); } ctx.fill(); }
+    ship(SHAPE.player, p.x, p.y, g.aim, '#d9b45f', '40');
+    ctx.strokeStyle = ctx.fillStyle = '#8f7336'; ctx.lineWidth = 1.4; for (const x of [-13, 11]){ ctx.beginPath(); ctx.arc(x, 0, 2.4, 0, TAU); ctx.fill(); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.stroke(); }   // 포탑
+    if (p.mv){ const l = 7 + Math.random() * 6; ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (const y of [-3, 3]){ ctx.moveTo(-23, y - 1.8); ctx.lineTo(-23 - l, y); ctx.lineTo(-23, y + 1.8); } ctx.fill(); }
     ctx.restore();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, TAU); ctx.fill();
   }
   // 적 탄환 (항상 맨 위)
-  ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 5.5, b.y); ctx.arc(b.x, b.y, 5.5, 0, TAU); } ctx.fill();
-  ctx.fillStyle = '#ffe9e4'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 2.4, b.y); ctx.arc(b.x, b.y, 2.4, 0, TAU); } ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 5.5, b.y); ctx.arc(b.x, b.y, 5.5, 0, TAU); } ctx.fill();
+  ctx.fillStyle = '#0a0a0a'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 2.4, b.y); ctx.arc(b.x, b.y, 2.4, 0, TAU); } ctx.fill();
   ctx.restore();
   // 외곽 테두리 + 방위 눈금
-  ctx.strokeStyle = g.flash > 0 ? '#ff4d3d' : '#2f9a63'; ctx.lineWidth = g.flash > 0 ? 4 : 1.5;
+  ctx.strokeStyle = g.flash > 0 ? '#ffffff' : '#7a7a7a'; ctx.lineWidth = g.flash > 0 ? 4 : 1.5;
   ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = '#2f9a63'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 1;
   for (let d = 0; d < 360; d += 5){
     const a = d * Math.PI / 180, o = R + (d % 30 ? 5 : 11);
     ctx.beginPath(); ctx.moveTo(C + Math.cos(a) * R, C + Math.sin(a) * R); ctx.lineTo(C + Math.cos(a) * o, C + Math.sin(a) * o); ctx.stroke();
   }
   // 연속 격추 배율
   if (g.mode === 'play' && mult() > 1 && g.t - g.lastKill < 2.5){
-    ctx.fillStyle = '#ffb347'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
+    ctx.fillStyle = '#d9b45f'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
   }
   // HUD
   $('hs').textContent = g.score.toLocaleString();

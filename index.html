@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sea Sentinel - 레이더 탄막 슈팅</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03100b;--panel:#06180f;--line:#12503380;--line2:#125033;--ph:#5dff9a;--dim:#2f9a63;--amber:#ffb347;--red:#ff4d3d;--text:#cfffe3;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px}
+header h1{margin:0;font:400 28px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:var(--ph);text-shadow:0 0 12px #5dff9a66}
+header p{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.mono{font-family:"Share Tech Mono","Noto Sans KR",monospace}
+.hud{display:flex;justify-content:space-between;gap:8px;padding:0 2px 8px;font-size:14px;color:var(--dim)}
+.hud b{color:var(--ph);font-weight:400;font-size:18px;margin-left:4px}
+.scope{position:relative;border:1px solid var(--line2);background:#020c08;box-shadow:inset 0 0 40px #000,0 0 24px #0c3a2540}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;user-select:none}
+.ov{position:absolute;inset:0;display:flex;overflow:auto;background:#020c08e6}
+.ov.hidden{display:none}
+.card{margin:auto;width:min(340px,92%);padding:16px 0;text-align:center}
+.card h2{margin:0 0 6px;font:400 22px "Share Tech Mono","Noto Sans KR",monospace;letter-spacing:.08em;color:var(--ph)}
+.card p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#9fd8b8}
+.big{font:400 46px/1 "Share Tech Mono",monospace;color:var(--ph);margin:4px 0 12px;text-shadow:0 0 14px #5dff9a66}
+button{font:700 15px "Noto Sans KR",sans-serif;background:var(--ph);color:#03100b;border:0;padding:11px 20px;cursor:pointer;min-height:44px}
+button.ghost{background:transparent;color:var(--ph);border:1px solid var(--dim)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+form{display:grid;gap:10px;text-align:left}
+label{display:grid;gap:4px;font-size:13px}
+label small{color:var(--dim);font-size:11.5px}
+input[type=text]{width:100%;background:#031109;border:1px solid var(--line2);color:var(--text);padding:10px;font:inherit;font-size:16px}
+.chk{grid-template-columns:auto 1fr;align-items:start;gap:8px;font-size:12px;color:#9fd8b8}
+.chk input{margin-top:3px;accent-color:var(--ph)}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+.mo{display:none}
+@media(hover:none) and (pointer:coarse){.pc{display:none}.mo{display:inline}}
+@media(max-width:520px),(hover:none) and (pointer:coarse){.scope:has(#ovOver:not(.hidden)){overflow:hidden}.scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}#ovOver{position:relative;overflow:visible}}
+.pad{display:none;position:relative;height:150px;border:1px solid var(--line2);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;color:var(--dim);pointer-events:none}
+.pad i{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border:1px solid var(--dim);border-radius:50%;pointer-events:none}
+.pad i::after{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--ph);opacity:.55;transform:translate(var(--x,0px),var(--y,0px))}
+@media(hover:none) and (pointer:coarse){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .playing .pad{display:block}
+  .playing .play{display:grid;grid-template:"s" auto "l" auto/1fr;gap:8px}
+  .playing .scope{grid-area:s}#padM{grid-area:l}
+}
+@media(hover:none) and (pointer:coarse) and (orientation:landscape){
+  .playing .play{grid-template:"l s" auto/1fr min(calc(100svh - 50px),62vw)}
+  .scope:has(#ovStart:not(.hidden)){overflow:hidden}.scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}#ovStart{position:relative}
+  .playing .pad{height:auto}.playing .pad i{top:62%}
+}
+#fmsg{min-height:18px;margin:6px 0 0;font-size:12.5px;text-align:center;color:var(--amber)}
+.board{border:1px solid var(--line2);background:var(--panel);padding:14px}
+.board h2{margin:0;font:400 20px "Share Tech Mono","Noto Sans KR",monospace;letter-spacing:.1em;color:var(--ph)}
+.board .note{margin:4px 0 10px;font-size:12.5px;color:var(--amber)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+li{display:grid;grid-template-columns:2.4em 1fr auto;gap:8px;padding:8px 10px;background:#04120b;border-left:3px solid var(--line2);font-size:15px}
+li .r{font-family:"Share Tech Mono",monospace;color:var(--dim)}
+li .s{font-family:"Share Tech Mono",monospace;color:var(--ph)}
+li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li.g1{border-color:#ffd166}li.g1 .r{color:#ffd166}
+li.g2{border-color:#d4e6dc}li.g2 .r{color:#d4e6dc}
+li.g3{border-color:#d8935a}li.g3 .r{color:#d8935a}
+#bstat{margin:10px 0 0;font-size:12.5px;color:var(--dim)}
+@media(min-width:880px){.wrap{grid-template-columns:minmax(0,1fr) 320px;align-items:start}header{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>SEA SENTINEL</h1>
+    <p>탄환을 피하면서 적기를 격추하세요. 기체 3개를 모두 잃으면 작전이 끝납니다.</p>
+  </header>
+
+  <section>
+    <div class="hud mono">
+      <span>점수<b id="hs">0</b></span>
+      <span>기체<b id="hh">■■■</b></span>
+      <span>웨이브<b id="hw">1</b></span>
+    </div>
+    <div class="play">
+    <div class="scope">
+      <canvas id="cv" aria-label="레이더 화면"></canvas>
+
+      <div class="ov" id="ovStart">
+        <div class="card">
+          <h2>출격 준비</h2>
+          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>레이더 화면을 누르는 곳으로 사격 (누르고 있으면 연속)</span><br>기체 중앙의 흰 점에 맞을 때만 피격됩니다.</p>
+          <button id="go">출격</button>
+        </div>
+      </div>
+
+      <div class="ov hidden" id="ovOver">
+        <div class="card">
+          <h2>작전 종료</h2>
+          <div class="big" id="fs">0</div>
+          <form id="f" autocomplete="off">
+            <label>랭킹 닉네임 <small>랭킹에 공개됩니다 (최대 12자)</small>
+              <input type="text" id="nick" maxlength="12" required></label>
+            <label>연락처 <small>비공개 · 경품 전달용 (이메일, 카카오톡 ID, 인스타 ID 등)</small>
+              <input type="text" id="contact" maxlength="100" required></label>
+            <label class="chk"><input type="checkbox" id="agree"><span>경품 안내를 위한 연락처 수집·이용에 동의합니다. 연락처는 랭킹에 표시되지 않습니다.</span></label>
+            <div class="btns">
+              <button type="submit" id="reg">랭킹 등록</button>
+              <button type="button" id="again" class="ghost">다시 출격</button>
+            </div>
+          </form>
+          <p id="fmsg"></p>
+        </div>
+      </div>
+    </div>
+    <div class="pad" id="padM"><i></i><span>이동</span></div>
+    </div>
+  </section>
+
+  <aside class="board">
+    <h2>RANKING</h2>
+    <p class="note">1~3위에게 경품을 드립니다.</p>
+    <ol id="list"></ol>
+    <p id="bstat"></p>
+  </aside>
+</main>
+
+<script>
+/* ===== 설정: Supabase 프로젝트 값으로 교체하세요 (Supabase > Project Settings > API) ===== */
+const CONFIG = {
+  URL: 'https://YOUR-PROJECT.supabase.co',
+  KEY: 'YOUR-ANON-KEY'          // anon(public) 키. 공개되어도 안전하도록 setup.sql 에서 권한을 제한했습니다.
+};
+const ON = !/YOUR-/.test(CONFIG.URL + CONFIG.KEY);
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const S = 600, C = 300, R = 280, TAU = Math.PI * 2;
+let k = 1;
+function fit(){ const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(cv.clientWidth * dpr); k = cv.width / S; }
+addEventListener('resize', fit); fit();
+
+/* ---------- 기체 모양 (기수가 오른쪽) ---------- */
+const SHAPE = {
+  // 플레이어: 전투기
+  player: new Path2D('M20 0 L13 -2.4 L7 -3.2 L-3 -14 L-8 -14 L-4 -3.6 L-10 -3.4 L-15 -8 L-18 -8 L-15.5 -1.6 L-15.5 1.6 L-18 8 L-15 8 L-10 3.4 L-4 3.6 L-8 14 L-3 14 L7 3.2 L13 2.4 Z'),
+  // 정찰기: 곧은 날개
+  s: new Path2D('M12 0 L8 -2 L3 -2 L2 -12 L-2 -12 L-3 -2 L-8 -1.6 L-9 -5 L-12 -5 L-12 5 L-9 5 L-8 1.6 L-3 2 L-2 12 L2 12 L3 2 L8 2 Z'),
+  // 요격기: 삼각익
+  f: new Path2D('M18 0 L8 -2.5 L-8 -12 L-12 -12 L-9 -4 L-14 -4 L-11 0 L-14 4 L-9 4 L-12 12 L-8 12 L8 2.5 Z'),
+  // 공중전함: 긴 선체 + 측면 엔진
+  h: new Path2D('M30 0 L22 -7 L10 -9 L8 -14 L-4 -14 L-6 -9 L-20 -8 L-27 -12 L-29 -4 L-29 4 L-27 12 L-20 8 L-6 9 L-4 14 L8 14 L10 9 L22 7 Z')
+};
+const TYPES = {
+  s:{r:11, hp:1, v:58,  pts:20, c:'#ffb347', cd:2.3},
+  f:{r:12, hp:2, v:125, pts:40, c:'#ff8a4c', cd:2.0},
+  h:{r:20, hp:8, v:24,  pts:90, c:'#ffd166', cd:3.2}
+};
+const HIT = 4;            // 플레이어 피격 판정 반지름 (기체 중앙의 흰 점)
+const EDGE = R - 16;      // 플레이어 이동 한계
+let g;
+function reset(){
+  g = {mode:'ready', t:0, score:0, hull:3, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
+       cd:0, sweep:0, flash:0, inv:0, spawn:.6, aim:-Math.PI/2,
+       p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
+}
+reset();
+const wave = () => 1 + Math.floor(g.t / 20);
+
+/* ---------- 입력 ---------- */
+function pos(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) / r.width * S, y:(e.clientY - r.top) / r.height * S}; }
+function clampP(o){ const dx = o.x - C, dy = o.y - C, d = Math.hypot(dx, dy); if (d > EDGE){ o.x = C + dx / d * EDGE; o.y = C + dy / d * EDGE; } }
+// 마우스와 터치 공통: 누른 지점을 조준하고, 누르고 있는 동안 사격
+let aimId = null;
+cv.addEventListener('pointerdown', e => {
+  if (g.mode !== 'play' || (aimId !== null && aimId !== e.pointerId)) return;
+  e.preventDefault(); aimId = e.pointerId; cv.setPointerCapture(aimId);
+  g.mouse = pos(e); g.fire = true; g.tap = e.pointerType === 'touch';
+});
+cv.addEventListener('pointermove', e => { if (g.mode === 'play' && (aimId === null || aimId === e.pointerId)) g.mouse = pos(e); });
+['pointerup','pointercancel','lostpointercapture'].forEach(n => cv.addEventListener(n, e => { if (e.pointerId === aimId){ aimId = null; g.fire = false; } }));
+// 모바일 이동 스틱: 누른 지점을 기준으로 민 방향과 세기(0~1)를 g[key] 에 저장
+function stick(el, key){
+  const knob = el.querySelector('i'), MAX = 40; let id = null, ox = 0, oy = 0;
+  const show = (x, y) => { knob.style.setProperty('--x', x + 'px'); knob.style.setProperty('--y', y + 'px'); };
+  const end = e => { if (e.pointerId !== id) return; id = null; g[key] = null; show(0, 0); };
+  el.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture(id); ox = e.clientX; oy = e.clientY; });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== id || g.mode !== 'play') return;
+    const dx = e.clientX - ox, dy = e.clientY - oy, d = Math.hypot(dx, dy), m = Math.min(d, MAX);
+    if (d < 6){ g[key] = null; show(0, 0); return; }
+    g[key] = {x:dx / d, y:dy / d, m:m / MAX}; show(dx / d * m, dy / d * m);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n => el.addEventListener(n, end));
+}
+stick($('padM'), 'move');
+const MOVE = {KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]};
+addEventListener('keydown', e => {
+  if (g.mode !== 'play' || e.ctrlKey || e.metaKey) return;
+  if (MOVE[e.code] || e.code === 'Space' || e.code.startsWith('Shift')){ g.keys[e.code] = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { delete g.keys[e.code]; });
+addEventListener('blur', () => { g.keys = {}; g.fire = false; g.move = null; });
+
+$('go').onclick = start;
+$('again').onclick = start;
+function start(){
+  reset(); g.mode = 'play'; document.activeElement.blur();
+  $('ovStart').classList.add('hidden'); $('ovOver').classList.add('hidden');
+  document.body.classList.add('playing'); fit();
+  if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.querySelector('.hud').scrollIntoView({block:'start'});
+}
+
+/* ---------- 게임 로직 ---------- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function randPoint(maxR){ const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * maxR; return {x:C + Math.cos(a) * d, y:C + Math.sin(a) * d}; }
+function pickTarget(f){
+  if (f.ty === 'f'){ // 요격기: 반대편으로 가로지르며 비행
+    const a = Math.atan2(C - f.y, C - f.x) + (Math.random() - .5) * 1.6;
+    f.to = {x:C + Math.cos(a) * 225, y:C + Math.sin(a) * 225}; return;
+  }
+  for (let i = 0; i < 8; i++){ f.to = randPoint(235); if (dist(f.to, g.p) > 130) break; }
+}
+function spawnFoe(w){
+  const heavies = g.foes.filter(f => f.ty === 'h').length, r = Math.random();
+  let ty = 's';
+  if (w >= 3 && r < .16 && heavies < 1 + w / 6) ty = 'h'; else if (w >= 2 && r < .5) ty = 'f';
+  const T = TYPES[ty], f = {ty, r:T.r, hp:T.hp, max:T.hp, pts:T.pts, sp:T.v * Math.min(1.5, 1 + w * .03), cd:.8 + Math.random() * 1.2, spin:0, hit:0};
+  for (let i = 0; i < 12; i++){ const a = Math.random() * TAU; f.x = C + Math.cos(a) * (R + 20); f.y = C + Math.sin(a) * (R + 20); if (dist(f, g.p) > 190) break; }
+  pickTarget(f); f.ang = Math.atan2(f.to.y - f.y, f.to.x - f.x);
+  g.foes.push(f);
+}
+function shootFoe(f, w){
+  const v = Math.min(210, 105 + w * 6), aim = Math.atan2(g.p.y - f.y, g.p.x - f.x);
+  const put = (a, sp) => g.bullets.push({x:f.x + Math.cos(a) * f.r, y:f.y + Math.sin(a) * f.r, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp});
+  if (f.ty === 's'){ put(aim, v); if (w >= 5) put(aim, v * .75); }
+  else if (f.ty === 'f'){ for (const o of [-.28, 0, .28]) put(aim + o, v * 1.1); }
+  else { const n = Math.min(20, 9 + w); f.spin += .5; for (let i = 0; i < n; i++) put(f.spin + i / n * TAU, v * .75); }
+}
+function kill(f){
+  g.combo = (g.t - g.lastKill < 2.5) ? g.combo + 1 : 1; g.lastKill = g.t;
+  g.score += f.pts * mult();
+  g.fx.push({x:f.x, y:f.y, t:0, m:.5, r:f.r * 2.6, c:'93,255,154'}, {x:f.x, y:f.y, t:0, m:.3, r:f.r * 1.5, c:'255,240,200'});
+}
+const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
+function hurt(){
+  g.hull--; g.flash = .35; g.combo = 0; g.inv = 1.8;
+  g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,77,61'});
+  g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
+}
+function movePlayer(dt){
+  const p = g.p; let dx = 0, dy = 0;
+  for (const c in g.keys) if (MOVE[c]){ dx += MOVE[c][0]; dy += MOVE[c][1]; }
+  const x0 = p.x, y0 = p.y;
+  if (dx || dy){
+    const n = Math.hypot(dx, dy), v = (g.keys.ShiftLeft || g.keys.ShiftRight) ? 105 : 225;
+    p.x += dx / n * v * dt; p.y += dy / n * v * dt;
+  } else if (g.move){
+    p.x += g.move.x * g.move.m * 225 * dt; p.y += g.move.y * g.move.m * 225 * dt;   // 최고 속도는 키보드와 동일
+  }
+  clampP(p); p.mv = Math.hypot(p.x - x0, p.y - y0) > .2;
+}
+function aimPlayer(){ // 모든 기기에서 직접 조준 (자동 조준 없음)
+  const p = g.p;
+  if (g.mouse && dist(g.mouse, p) > 8) g.aim = Math.atan2(g.mouse.y - p.y, g.mouse.x - p.x);
+}
+function update(dt){
+  g.sweep = (g.sweep + dt * 1.3) % TAU;
+  if (g.mode !== 'play') return;
+  g.t += dt; g.cd -= dt; g.flash -= dt; g.inv -= dt;
+  const w = wave(), p = g.p;
+  movePlayer(dt); aimPlayer();
+  const firing = g.fire || g.keys.Space;
+  if (firing && g.cd <= 0){
+    for (const o of [-5, 5]) g.shots.push({x:p.x + Math.cos(g.aim) * 14 - Math.sin(g.aim) * o, y:p.y + Math.sin(g.aim) * 14 + Math.cos(g.aim) * o, a:g.aim});
+    g.cd = .17;
+  }
+  // 적 출현
+  g.spawn -= dt;
+  if (g.spawn <= 0){
+    g.spawn = Math.max(.55, 1.9 - w * .12) * (.7 + Math.random() * .6);
+    if (g.foes.length < Math.min(14, 4 + w)) spawnFoe(w);
+  }
+  // 적 이동 + 사격
+  for (const f of g.foes){
+    const d = dist(f, f.to), step = f.sp * dt; f.hit -= dt;
+    if (d <= step + 2) pickTarget(f);
+    else { f.x += (f.to.x - f.x) / d * step; f.y += (f.to.y - f.y) / d * step; }
+    const want = f.ty === 's' ? Math.atan2(p.y - f.y, p.x - f.x) : Math.atan2(f.to.y - f.y, f.to.x - f.x);
+    const diff = Math.atan2(Math.sin(want - f.ang), Math.cos(want - f.ang));
+    f.ang += diff * Math.min(1, dt * (f.ty === 'h' ? 1.2 : 5));
+    f.cd -= dt;
+    if (f.cd <= 0){
+      if (dist(f, {x:C, y:C}) < R - 6 && dist(f, p) > 70){ shootFoe(f, w); f.cd = TYPES[f.ty].cd * Math.max(.55, 1 - w * .03) * (.85 + Math.random() * .3); }
+      else f.cd = .2;
+    }
+    if (g.inv <= 0 && dist(f, p) < f.r * .8 + HIT){ hurt(); f.hp -= 3; if (f.hp <= 0) kill(f); }
+  }
+  // 아군 포탄 (빠르므로 2단계로 나눠 판정)
+  for (let n = 0; n < 2; n++) for (const s of g.shots){
+    if (s.dead) continue;
+    s.x += Math.cos(s.a) * 260 * dt; s.y += Math.sin(s.a) * 260 * dt;
+    for (const f of g.foes) if (f.hp > 0 && dist(f, s) < f.r + 3){
+      f.hp -= .5; f.hit = .08; s.dead = true;
+      g.fx.push({x:s.x, y:s.y, t:0, m:.2, r:8, c:'255,240,200'});
+      if (f.hp <= 0) kill(f);
+      break;
+    }
+  }
+  const inside = o => Math.hypot(o.x - C, o.y - C) < R + 6;
+  g.shots = g.shots.filter(s => !s.dead && inside(s));
+  // 적 탄환
+  for (const b of g.bullets){ b.x += b.vx * dt; b.y += b.vy * dt; }
+  if (g.inv <= 0){
+    const i = g.bullets.findIndex(b => dist(b, p) < HIT + 3.5);
+    if (i >= 0){ g.bullets.splice(i, 1); hurt(); }
+  }
+  g.bullets = g.bullets.filter(inside);
+  g.foes = g.foes.filter(f => f.hp > 0);
+  g.fx.forEach(e => e.t += dt); g.fx = g.fx.filter(e => e.t < e.m);
+  if (g.hull <= 0) endGame();
+}
+function endGame(){
+  g.mode = 'over'; g.fire = false; g.keys = {}; g.move = null; document.body.classList.remove('playing'); fit();
+  $('fs').textContent = g.score.toLocaleString();
+  $('fmsg').textContent = '';
+  $('reg').disabled = g.score <= 0;
+  try { $('nick').value = localStorage.getItem('ss_nick') || ''; $('contact').value = localStorage.getItem('ss_contact') || ''; } catch(e){}
+  $('ovOver').classList.remove('hidden');
+}
+
+/* ---------- 그리기 ---------- */
+function ship(path, x, y, ang, color, fill, scale = 1){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(scale, scale);
+  ctx.fillStyle = '#031209'; ctx.fill(path);
+  ctx.fillStyle = color + fill; ctx.fill(path);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke(path);
+}
+function draw(){
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = '#020c08'; ctx.fillRect(0, 0, S, S);
+  ctx.save(); ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.clip();
+  const bg = ctx.createRadialGradient(C, C, 0, C, C, R);
+  bg.addColorStop(0, '#07261a'); bg.addColorStop(1, '#031209');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+  // 거리 링 + 십자선
+  ctx.strokeStyle = '#12503399'; ctx.lineWidth = 1;
+  for (let i = 1; i <= 4; i++){ ctx.beginPath(); ctx.arc(C, C, R * i / 4, 0, TAU); ctx.stroke(); }
+  const q = R * .707;
+  ctx.beginPath(); ctx.moveTo(C - R, C); ctx.lineTo(C + R, C); ctx.moveTo(C, C - R); ctx.lineTo(C, C + R);
+  ctx.moveTo(C - q, C - q); ctx.lineTo(C + q, C + q); ctx.moveTo(C + q, C - q); ctx.lineTo(C - q, C + q); ctx.stroke();
+  // 스윕 (탄환이 묻히지 않도록 은은하게)
+  if (ctx.createConicGradient){
+    const cg = ctx.createConicGradient(g.sweep - 1.1, C, C), e = 1.1 / TAU;
+    cg.addColorStop(0, 'rgba(93,255,154,0)'); cg.addColorStop(e, 'rgba(93,255,154,.2)');
+    cg.addColorStop(e + .0005, 'rgba(93,255,154,0)'); cg.addColorStop(1, 'rgba(93,255,154,0)');
+    ctx.fillStyle = cg; ctx.fillRect(0, 0, S, S);
+  }
+  ctx.strokeStyle = '#5dff9a77'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(C, C); ctx.lineTo(C + Math.cos(g.sweep) * R, C + Math.sin(g.sweep) * R); ctx.stroke();
+  const p = g.p;
+  // 마우스 조준점
+  if (g.mode === 'play' && g.mouse && (!g.tap || g.fire)){
+    if (g.tap){ // 손가락에 가려지므로 조준 방향을 점선으로 표시
+      ctx.setLineDash([3, 8]); ctx.strokeStyle = '#5dff9a88'; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(g.aim) * 26, p.y + Math.sin(g.aim) * 26); ctx.lineTo(p.x + Math.cos(g.aim) * 600, p.y + Math.sin(g.aim) * 600); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = '#5dff9a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(g.mouse.x, g.mouse.y, 8, 0, TAU);
+    for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(g.mouse.x + a * 5, g.mouse.y + b * 5); ctx.lineTo(g.mouse.x + a * 13, g.mouse.y + b * 13); }
+    ctx.stroke();
+  }
+  // 적
+  for (const f of g.foes){
+    const T = TYPES[f.ty];
+    ship(SHAPE[f.ty], f.x, f.y, f.ang, f.hit > 0 ? '#ffffff' : T.c, '30');
+    if (f.ty === 'h'){ ctx.lineWidth = 1.2; for (const x of [-16, 0, 14]){ ctx.beginPath(); ctx.arc(x, 0, 3.4, 0, TAU); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.stroke(); } }
+    else { ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); }
+    ctx.restore();
+    if (f.ty === 'h'){ ctx.fillStyle = '#ffd16633'; ctx.fillRect(f.x - 20, f.y + 34, 40, 3); ctx.fillStyle = T.c; ctx.fillRect(f.x - 20, f.y + 34, 40 * Math.max(0, f.hp / f.max), 3); }
+    if (f.cd < .35 && dist(f, {x:C, y:C}) < R - 6){ // 발사 예고
+      ctx.strokeStyle = '#ff4d3daa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 4 + Math.max(0, f.cd) * 40, 0, TAU); ctx.stroke();
+    }
+  }
+  // 아군 포탄
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#b8ffd2'; ctx.beginPath();
+  for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 11, s.y - Math.sin(s.a) * 11); ctx.lineTo(s.x, s.y); } ctx.stroke();
+  // 폭발
+  for (const e of g.fx){ const u = e.t / e.m; ctx.strokeStyle = `rgba(${e.c},${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
+  // 플레이어 전투기
+  if (g.mode !== 'over' && !(g.inv > 0 && Math.floor(g.t * 12) % 2)){
+    ship(SHAPE.player, p.x, p.y, g.aim, '#5dff9a', '40');
+    ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(5, -1.8); ctx.lineTo(2, 0); ctx.lineTo(5, 1.8); ctx.closePath(); ctx.fillStyle = '#cfffe3'; ctx.fill();
+    if (p.mv){ const l = 7 + Math.random() * 6; ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.moveTo(-16, -2); ctx.lineTo(-16 - l, 0); ctx.lineTo(-16, 2); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, TAU); ctx.fill();
+  }
+  // 적 탄환 (항상 맨 위)
+  ctx.fillStyle = '#ff4d3d'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 5.5, b.y); ctx.arc(b.x, b.y, 5.5, 0, TAU); } ctx.fill();
+  ctx.fillStyle = '#ffe9e4'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 2.4, b.y); ctx.arc(b.x, b.y, 2.4, 0, TAU); } ctx.fill();
+  ctx.restore();
+  // 외곽 테두리 + 방위 눈금
+  ctx.strokeStyle = g.flash > 0 ? '#ff4d3d' : '#2f9a63'; ctx.lineWidth = g.flash > 0 ? 4 : 1.5;
+  ctx.beginPath(); ctx.arc(C, C, R, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#2f9a63'; ctx.lineWidth = 1;
+  for (let d = 0; d < 360; d += 5){
+    const a = d * Math.PI / 180, o = R + (d % 30 ? 5 : 11);
+    ctx.beginPath(); ctx.moveTo(C + Math.cos(a) * R, C + Math.sin(a) * R); ctx.lineTo(C + Math.cos(a) * o, C + Math.sin(a) * o); ctx.stroke();
+  }
+  // 연속 격추 배율
+  if (g.mode === 'play' && mult() > 1 && g.t - g.lastKill < 2.5){
+    ctx.fillStyle = '#ffb347'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
+  }
+  // HUD
+  $('hs').textContent = g.score.toLocaleString();
+  $('hh').textContent = '■'.repeat(Math.max(g.hull, 0)) + '□'.repeat(3 - Math.max(g.hull, 0));
+  $('hw').textContent = wave();
+}
+let last = performance.now();
+(function frame(now){ const dt = Math.min(.033, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frame); })(last);
+
+/* ---------- 랭킹 (Supabase REST) ---------- */
+async function api(path, opt = {}){
+  const r = await fetch(CONFIG.URL + '/rest/v1/' + path, {...opt, headers:{apikey:CONFIG.KEY, Authorization:'Bearer ' + CONFIG.KEY, 'Content-Type':'application/json', ...(opt.headers || {})}});
+  if (!r.ok) throw new Error(r.status);
+  return r;
+}
+function renderBoard(rows){
+  const ol = $('list'); ol.textContent = '';
+  if (!rows.length){ $('bstat').textContent = '아직 기록이 없습니다. 첫 기록의 주인공이 되세요.'; return; }
+  $('bstat').textContent = '';
+  rows.forEach((r, i) => {
+    const li = document.createElement('li'); if (i < 3) li.className = 'g' + (i + 1);
+    const a = document.createElement('span'); a.className = 'r'; a.textContent = i + 1;
+    const b = document.createElement('span'); b.className = 'n'; b.textContent = r.nickname;
+    const c = document.createElement('span'); c.className = 's'; c.textContent = r.score.toLocaleString();
+    li.append(a, b, c); ol.append(li);
+  });
+}
+async function loadBoard(){
+  if (!ON){ $('bstat').textContent = '랭킹 서버가 아직 설정되지 않았습니다. index.html 상단의 CONFIG 값을 입력하세요.'; return null; }
+  try {
+    const rows = await (await api('leaderboard?select=nickname,score,created_at&order=score.desc,created_at.asc&limit=100')).json();
+    renderBoard(rows.slice(0, 10)); return rows;
+  } catch(e){ $('bstat').textContent = '랭킹을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; return null; }
+}
+loadBoard();
+setInterval(() => { if (!document.hidden) loadBoard(); }, 30000);
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nick = $('nick').value.trim(), contact = $('contact').value.trim(), msg = $('fmsg');
+  if (g.sent) return;
+  if (!ON){ msg.textContent = '랭킹 서버가 설정되지 않았습니다.'; return; }
+  if (!nick) { msg.textContent = '랭킹 닉네임을 입력해 주세요.'; return; }
+  if (contact.length < 3){ msg.textContent = '연락처를 3자 이상 입력해 주세요.'; return; }
+  if (!$('agree').checked){ msg.textContent = '연락처 수집·이용에 동의해 주세요.'; return; }
+  $('reg').disabled = true; msg.textContent = '등록 중...';
+  try {
+    await api('scores', {method:'POST', headers:{Prefer:'return=minimal'},
+      body:JSON.stringify({nickname:nick, contact, score:g.score, duration:Math.max(1, Math.round(g.t))})});
+    g.sent = true;
+    try { localStorage.setItem('ss_nick', nick); localStorage.setItem('ss_contact', contact); } catch(e){}
+    const rows = await loadBoard();
+    const idx = rows ? rows.findIndex(r => r.nickname === nick && r.score === g.score) : -1;
+    msg.textContent = idx >= 0 ? `등록 완료! 현재 ${idx + 1}위입니다.` : '등록 완료! (연락처당 최고 기록만 랭킹에 반영됩니다)';
+  } catch(err){ msg.textContent = '등록에 실패했습니다. 잠시 후 다시 시도해 주세요.'; $('reg').disabled = false; }
+});
+</script>
+</body>
+</html>

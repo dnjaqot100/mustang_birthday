@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sea Sentinel - 레이더 탄막 슈팅</title>
+<title>VALKYRIE - 머스탱 생일 기념 작전</title>
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#03100b;--panel:#06180f;--line:#12503380;--line2:#125033;--ph:#5dff9a;--dim:#2f9a63;--amber:#ffb347;--red:#ff4d3d;--text:#cfffe3;color-scheme:dark}
+:root{--bg:#03100b;--panel:#06180f;--line:#12503380;--line2:#125033;--ph:#5dff9a;--dim:#2f9a63;--amber:#ffb347;--red:#ff4d3d;--text:#cfffe3;--gold:#d9b45f;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1000px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px}
+.wrap{max-width:1340px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));display:grid;gap:16px}
 header h1{margin:0;font:400 28px/1 "Share Tech Mono",monospace;letter-spacing:.14em;color:var(--ph);text-shadow:0 0 12px #5dff9a66}
 header p{margin:6px 0 0;font-size:13px;color:var(--dim)}
 .mono{font-family:"Share Tech Mono","Noto Sans KR",monospace}
@@ -40,6 +40,28 @@ input[type=text]{width:100%;background:#031109;border:1px solid var(--line2);col
 .mo{display:none}
 @media(hover:none) and (pointer:coarse){.pc{display:none}.mo{display:inline}}
 @media(max-width:520px),(hover:none) and (pointer:coarse){.scope:has(#ovOver:not(.hidden)){overflow:hidden}.scope:has(#ovOver:not(.hidden)) canvas{position:absolute;inset:0}#ovOver{position:relative;overflow:visible}}
+.mus{display:flex;gap:12px;align-items:stretch;margin-bottom:8px;border:1px solid #d9b45f55;background:#0b0f0a}
+.por{position:relative;flex:none;width:76px;height:76px;overflow:hidden;background:linear-gradient(#1a1a12,#0b0f0a)}
+.por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;font-size:12px;color:#a98f55;text-align:center}
+.ph svg{width:44px;fill:#d9b45f22;stroke:var(--gold);stroke-width:1.4}
+.ph span{display:none}
+.say{align-self:center;padding:8px 12px 8px 0;min-width:0}
+.say b{display:block;font-size:12.5px;color:var(--gold)}
+.say p{margin:2px 0 0;font-size:15px;line-height:1.4;color:#f3ead2;word-break:keep-all}
+#dday{color:var(--gold);font-size:14px}
+.mus.jolt{animation:jolt .3s}
+@keyframes jolt{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.mus.jolt{animation:none}}
+@media(min-width:880px) and (max-width:1099px) and (pointer:fine){.play,.hud{max-width:calc(100svh - 250px);min-width:340px;margin-left:auto;margin-right:auto}}
+@media(min-width:1100px) and (pointer:fine){
+  .play{display:grid;grid-template-columns:240px minmax(0,calc(100svh - 170px));justify-content:center;align-items:stretch;gap:12px}
+  .hud{max-width:calc(100svh + 82px);margin:0 auto}
+  .mus{flex-direction:column;margin:0;gap:0}
+  .por{width:100%;height:auto;flex:1;min-height:300px}
+  .ph span{display:block}.ph svg{width:96px}
+  .say{align-self:stretch;padding:12px 14px 14px;min-height:104px;border-top:1px solid #d9b45f55}
+}
 .pad{display:none;position:relative;height:150px;border:1px solid var(--line2);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pad span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;color:var(--dim);pointer-events:none}
 .pad i{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border:1px solid var(--dim);border-radius:50%;pointer-events:none}
@@ -47,11 +69,11 @@ input[type=text]{width:100%;background:#031109;border:1px solid var(--line2);col
 @media(hover:none) and (pointer:coarse){
   .wrap{grid-template-columns:minmax(0,1fr)}
   .playing .pad{display:block}
-  .playing .play{display:grid;grid-template:"s" auto "l" auto/1fr;gap:8px}
-  .playing .scope{grid-area:s}#padM{grid-area:l}
+  .playing .play{display:grid;grid-template:"m" auto "s" auto "l" auto/minmax(0,1fr);gap:8px}
+  .playing .mus{grid-area:m;margin:0}.playing .scope{grid-area:s}#padM{grid-area:l}
 }
 @media(hover:none) and (pointer:coarse) and (orientation:landscape){
-  .playing .play{grid-template:"l s" auto/1fr min(calc(100svh - 50px),62vw)}
+  .playing .play{grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100svh - 50px),62vw)}
   .scope:has(#ovStart:not(.hidden)){overflow:hidden}.scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}#ovStart{position:relative}
   .playing .pad{height:auto}.playing .pad i{top:62%}
 }
@@ -75,24 +97,29 @@ li.g3{border-color:#d8935a}li.g3 .r{color:#d8935a}
 <body>
 <main class="wrap">
   <header>
-    <h1>SEA SENTINEL</h1>
-    <p>탄환을 피하면서 적기를 격추하세요. 기체 3개를 모두 잃으면 작전이 끝납니다.</p>
+    <h1>VALKYRIE</h1>
+    <p id="dday"></p>
+    <p>머스탱의 전함으로 탄환을 피하며 적기를 격추하세요. 선체 3칸을 모두 잃으면 작전이 끝납니다.</p>
   </header>
 
   <section>
     <div class="hud mono">
       <span>점수<b id="hs">0</b></span>
-      <span>기체<b id="hh">■■■</b></span>
+      <span>선체<b id="hh">■■■</b></span>
       <span>웨이브<b id="hw">1</b></span>
     </div>
     <div class="play">
+    <div class="mus" id="mus">
+      <div class="por"><img id="face" alt="머스탱" hidden><div class="ph" id="ph"><svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="M0 -28 L5 -14 L7 4 L20 14 L20 19 L7 16 L6 24 L0 28 L-6 24 L-7 16 L-20 19 L-20 14 L-7 4 L-5 -14 Z"/></svg><span id="phl"></span></div></div>
+      <div class="say"><b>머스탱</b><p id="line"></p></div>
+    </div>
     <div class="scope">
       <canvas id="cv" aria-label="레이더 화면"></canvas>
 
       <div class="ov" id="ovStart">
         <div class="card">
           <h2>출격 준비</h2>
-          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>레이더 화면을 누르는 곳으로 사격 (누르고 있으면 연속)</span><br>기체 중앙의 흰 점에 맞을 때만 피격됩니다.</p>
+          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>레이더 화면을 누르는 곳으로 사격 (누르고 있으면 연속)</span><br>전함 중앙의 흰 점에 맞을 때만 피격됩니다.</p>
           <button id="go">출격</button>
         </div>
       </div>
@@ -143,10 +170,52 @@ let k = 1;
 function fit(){ const dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(cv.clientWidth * dpr); k = cv.width / S; }
 addEventListener('resize', fit); fit();
 
+/* ---------- 머스탱: 표정과 대사 ----------
+   그림: mustang 폴더에 calm.png, battle.png ... 를 넣으면 자동으로 나타납니다. 없는 표정은 calm 으로 대신합니다.
+   대사: 아래 LINES 의 문장을 자유롭게 바꾸거나 추가하세요. [표정, 우선순위, [대사들]] */
+const FACES = {calm:'무심', battle:'전투 (항공 선글라스)', smirk:'한쪽 입꼬리 미소', angry:'싸늘한 침묵', cigar:'시가', fond:'소유욕 섞인 장난기'};
+const LINES = {
+  title:['calm', 0, ['내 아가씨를 몰아보겠다고? 배짱은 마음에 드는군.', '구경만 할 건가? 조종간은 거기 있어.']],
+  start:['smirk', 3, ['아가씨한테 흠집 하나라도 내면, 알지?', '하늘은 내 거야. 가서 증명해 봐.', '발키리, 출격. 실망시키지 마.']],
+  combo:['smirk', 1, ['하, 제법인데.', '그래, 그렇게 몰아붙여.', '아가씨가 널 마음에 들어 하는군.', '멈추지 마. 이제 재밌어지니까.']],
+  wave: ['battle', 1, ['더 몰려온다. 겁먹었나?', '조준 끝났어. 쏘기만 해.', '숫자만 많군. 전부 떨어뜨려.', '이 고도에선 내가 법이야.']],
+  warn: ['battle', 2, ['적 전함이군. 아가씨보단 못생겼어.', '큰 놈이 온다. 탄막 사이로 파고들어.']],
+  heavy:['cigar', 2, ['그 정도로 놀랄 일인가?', '전함이라더니, 고철이었군.', '불꽃 하나는 볼만하네.']],
+  idle: ['calm', 0, ['산책 나왔나?', '지루한데. 뭐라도 맞혀 봐.', '적은 저쪽이야. 내 얼굴 말고.']],
+  hit:  ['angry', 3, ['……방금, 아가씨가 긁혔는데.', '눈은 장식인가?', '한 번은 봐주지.']],
+  last: ['angry', 4, ['다음은 없어. 똑바로 몰아.', '추락하면 내가 널 가만둘 것 같아?']],
+  low:  ['calm', 5, ['벌써 끝이야? 몸도 안 풀렸는데.', '다시 타. 이대로 내릴 생각은 말고.']],
+  high: ['cigar', 5, ['나쁘지 않았어. 칭찬이야.', '하늘이 꽤 조용해졌군.']],
+  reg:  ['smirk', 5, ['이름은 기억해 두지. 영광으로 알아.', '더 위로 올라와. 거긴 내 눈에 안 띄어.']],
+  top:  ['fond', 5, ['마음에 들어. 넌 이제 내 거야.', '이리 와. 얼굴 좀 제대로 보게.']]
+};
+const pics = {}; let faceNow = '', sayUntil = 0, sayPr = -1, lastLine = '';
+for (const f in FACES){ const im = new Image(); im.onload = () => { pics[f] = im.src; const n = faceNow; faceNow = ''; setFace(n); }; im.src = 'mustang/' + f + '.png'; }
+function setFace(f){
+  if (f === faceNow) return; faceNow = f;
+  const src = pics[f] || pics.calm, el = $('face');
+  if (src) el.src = src; el.hidden = !src; $('ph').hidden = !!src; $('ph').style.display = src ? 'none' : '';
+  $('phl').textContent = '그림 준비 중 / ' + FACES[f];
+}
+function say(key){
+  const [face, pr, list] = LINES[key], now = performance.now();
+  if (now < sayUntil && (pr < sayPr || (pr === sayPr && pr < 5))) return;
+  let t; do t = list[Math.floor(Math.random() * list.length)]; while (t === lastLine && list.length > 1);
+  lastLine = t; sayPr = pr; sayUntil = now + 3200; $('line').textContent = t; setFace(face);
+  if (face === 'angry'){ const m = $('mus'); m.classList.remove('jolt'); void m.offsetWidth; m.classList.add('jolt'); }
+}
+say('title');
+{ // 생일(5월 23일, 한국 시간)까지 남은 날
+  const k = new Date(Date.now() + 9 * 36e5), today = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+  let b = Date.UTC(k.getUTCFullYear(), 4, 23); if (b < today) b = Date.UTC(k.getUTCFullYear() + 1, 4, 23);
+  const d = Math.round((b - today) / 864e5);
+  $('dday').textContent = d ? `5월 23일 머스탱 생일까지 D-${d}` : '오늘은 머스탱의 생일입니다. 생일 축하해, 머스탱!';
+}
+
 /* ---------- 기체 모양 (기수가 오른쪽) ---------- */
 const SHAPE = {
-  // 플레이어: 전투기
-  player: new Path2D('M20 0 L13 -2.4 L7 -3.2 L-3 -14 L-8 -14 L-4 -3.6 L-10 -3.4 L-15 -8 L-18 -8 L-15.5 -1.6 L-15.5 1.6 L-18 8 L-15 8 L-10 3.4 L-4 3.6 L-8 14 L-3 14 L7 3.2 L13 2.4 Z'),
+  // 플레이어: 부유 전함 VALKYRIE
+  player: new Path2D('M25 0 L13 -4 L-3 -6 L-12 -17 L-17 -17 L-14 -6 L-21 -5 L-24 0 L-21 5 L-14 6 L-17 17 L-12 17 L-3 6 L13 4 Z'),
   // 정찰기: 곧은 날개
   s: new Path2D('M12 0 L8 -2 L3 -2 L2 -12 L-2 -12 L-3 -2 L-8 -1.6 L-9 -5 L-12 -5 L-12 5 L-9 5 L-8 1.6 L-3 2 L-2 12 L2 12 L3 2 L8 2 Z'),
   // 요격기: 삼각익
@@ -159,12 +228,12 @@ const TYPES = {
   f:{r:12, hp:2, v:125, pts:40, c:'#ff8a4c', cd:2.0},
   h:{r:20, hp:8, v:24,  pts:90, c:'#ffd166', cd:3.2}
 };
-const HIT = 4;            // 플레이어 피격 판정 반지름 (기체 중앙의 흰 점)
+const HIT = 4;            // 플레이어 피격 판정 반지름 (전함 중앙의 흰 점)
 const EDGE = R - 16;      // 플레이어 이동 한계
 let g;
 function reset(){
   g = {mode:'ready', t:0, score:0, hull:3, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
-       cd:0, sweep:0, flash:0, inv:0, spawn:.6, aim:-Math.PI/2,
+       cd:0, sweep:0, flash:0, inv:0, spawn:.6, w:1, quiet:0, aim:-Math.PI/2,
        p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
 }
 reset();
@@ -208,7 +277,7 @@ addEventListener('blur', () => { g.keys = {}; g.fire = false; g.move = null; });
 $('go').onclick = start;
 $('again').onclick = start;
 function start(){
-  reset(); g.mode = 'play'; document.activeElement.blur();
+  reset(); g.mode = 'play'; sayUntil = 0; say('start'); document.activeElement.blur();
   $('ovStart').classList.add('hidden'); $('ovOver').classList.add('hidden');
   document.body.classList.add('playing'); fit();
   if (matchMedia('(hover:none) and (pointer:coarse)').matches) document.querySelector('.hud').scrollIntoView({block:'start'});
@@ -241,13 +310,15 @@ function shootFoe(f, w){
   else { const n = Math.min(20, 9 + w); f.spin += .5; for (let i = 0; i < n; i++) put(f.spin + i / n * TAU, v * .75); }
 }
 function kill(f){
+  const m0 = mult(); g.quiet = 0;
   g.combo = (g.t - g.lastKill < 2.5) ? g.combo + 1 : 1; g.lastKill = g.t;
   g.score += f.pts * mult();
+  if (f.ty === 'h') say('heavy'); else if (mult() > m0) say('combo');
   g.fx.push({x:f.x, y:f.y, t:0, m:.5, r:f.r * 2.6, c:'93,255,154'}, {x:f.x, y:f.y, t:0, m:.3, r:f.r * 1.5, c:'255,240,200'});
 }
 const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
 function hurt(){
-  g.hull--; g.flash = .35; g.combo = 0; g.inv = 1.8;
+  g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 1.8;
   g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,77,61'});
   g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
 }
@@ -272,6 +343,9 @@ function update(dt){
   if (g.mode !== 'play') return;
   g.t += dt; g.cd -= dt; g.flash -= dt; g.inv -= dt;
   const w = wave(), p = g.p;
+  if (w > g.w){ g.w = w; say(w === 3 ? 'warn' : 'wave'); }
+  g.quiet += dt; if (g.quiet > 10){ g.quiet = 0; say('idle'); }
+  if (performance.now() > sayUntil) setFace('battle');
   movePlayer(dt); aimPlayer();
   const firing = g.fire || g.keys.Space;
   if (firing && g.cd <= 0){
@@ -324,7 +398,7 @@ function update(dt){
   if (g.hull <= 0) endGame();
 }
 function endGame(){
-  g.mode = 'over'; g.fire = false; g.keys = {}; g.move = null; document.body.classList.remove('playing'); fit();
+  g.mode = 'over'; say(g.score < 1500 ? 'low' : 'high'); g.fire = false; g.keys = {}; g.move = null; document.body.classList.remove('playing'); fit();
   $('fs').textContent = g.score.toLocaleString();
   $('fmsg').textContent = '';
   $('reg').disabled = g.score <= 0;
@@ -388,11 +462,11 @@ function draw(){
   for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 11, s.y - Math.sin(s.a) * 11); ctx.lineTo(s.x, s.y); } ctx.stroke();
   // 폭발
   for (const e of g.fx){ const u = e.t / e.m; ctx.strokeStyle = `rgba(${e.c},${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
-  // 플레이어 전투기
+  // 플레이어 전함
   if (g.mode !== 'over' && !(g.inv > 0 && Math.floor(g.t * 12) % 2)){
     ship(SHAPE.player, p.x, p.y, g.aim, '#5dff9a', '40');
-    ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(5, -1.8); ctx.lineTo(2, 0); ctx.lineTo(5, 1.8); ctx.closePath(); ctx.fillStyle = '#cfffe3'; ctx.fill();
-    if (p.mv){ const l = 7 + Math.random() * 6; ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.moveTo(-16, -2); ctx.lineTo(-16 - l, 0); ctx.lineTo(-16, 2); ctx.fill(); }
+    ctx.strokeStyle = ctx.fillStyle = '#d9b45f'; ctx.lineWidth = 1.4; for (const x of [-13, 11]){ ctx.beginPath(); ctx.arc(x, 0, 2.4, 0, TAU); ctx.fill(); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.stroke(); }   // 포탑
+    if (p.mv){ const l = 7 + Math.random() * 6; ctx.fillStyle = '#ffb347'; ctx.beginPath(); for (const y of [-3, 3]){ ctx.moveTo(-23, y - 1.8); ctx.lineTo(-23 - l, y); ctx.lineTo(-23, y + 1.8); } ctx.fill(); }
     ctx.restore();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, TAU); ctx.fill();
   }
@@ -464,6 +538,7 @@ $('f').addEventListener('submit', async e => {
     try { localStorage.setItem('ss_nick', nick); localStorage.setItem('ss_contact', contact); } catch(e){}
     const rows = await loadBoard();
     const idx = rows ? rows.findIndex(r => r.nickname === nick && r.score === g.score) : -1;
+    say(idx >= 0 && idx < 3 ? 'top' : 'reg');
     msg.textContent = idx >= 0 ? `등록 완료! 현재 ${idx + 1}위입니다.` : '등록 완료! (연락처당 최고 기록만 랭킹에 반영됩니다)';
   } catch(err){ msg.textContent = '등록에 실패했습니다. 잠시 후 다시 시도해 주세요.'; $('reg').disabled = false; }
 });

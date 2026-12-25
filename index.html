@@ -126,13 +126,13 @@ addEventListener('pointerdown', e => {
   <header>
     <h1>VALKYRIE</h1>
     <p id="dday"></p>
-    <p>머스탱의 전함으로 탄환을 피하며 적기를 격추하세요. 선체 5칸을 모두 잃으면 작전이 끝납니다.</p>
+    <p>머스탱의 전함으로 탄환을 피하며 적기를 격추하세요. 선체 4칸을 모두 잃으면 작전이 끝납니다.</p>
   </header>
 
   <section>
     <div class="hud mono">
       <span>점수<b id="hs">0</b></span>
-      <span>선체<b id="hh">■■■■■</b></span>
+      <span>선체<b id="hh">■■■■</b></span>
       <span>웨이브<b id="hw">1</b></span>
     </div>
     <div class="play">
@@ -261,7 +261,7 @@ const TYPES = {
 };
 const HIT = 4;            // 플레이어 피격 판정 반지름 (전함 중앙의 흰 점)
 const EDGE = R - 16;      // 플레이어 이동 한계
-const HULL = 5;           // 선체 칸 수
+const HULL = 4;           // 선체 칸 수
 let g;
 function reset(){
   g = {mode:'ready', t:0, score:0, hull:HULL, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
@@ -269,7 +269,7 @@ function reset(){
        p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
 }
 reset();
-const wave = () => 1 + Math.floor(g.t / 25);     // 25초마다 웨이브 상승
+const wave = () => 1 + Math.floor(g.t / 20);     // 20초마다 웨이브 상승
 
 /* ---------- 입력 ---------- */
 function pos(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) / r.width * S, y:(e.clientY - r.top) / r.height * S}; }
@@ -341,7 +341,7 @@ function spawnFoe(w){
   g.foes.push(f);
 }
 function shootFoe(f, w){
-  const v = Math.min(180, 78 + w * 6), aim = Math.atan2(g.p.y - f.y, g.p.x - f.x);
+  const v = Math.min(210, 103 + w * 7), aim = Math.atan2(g.p.y - f.y, g.p.x - f.x);
   const put = (a, sp) => g.bullets.push({x:f.x + Math.cos(a) * f.r, y:f.y + Math.sin(a) * f.r, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp});
   if (f.ty === 's'){ put(aim, v); if (w >= 5) put(aim, v * .75); }
   else if (f.ty === 'f'){ for (const o of [-.28, 0, .28]) put(aim + o, v * 1.1); }
@@ -380,7 +380,7 @@ function kill(f){
 }
 const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
 function hurt(){
-  g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 2.2;
+  g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 1.8;
   g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,255,255'});
   g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
 }
@@ -432,7 +432,7 @@ function update(dt){
   if (!g.ult) g.spawn -= dt;
   if (g.spawn <= 0 && !g.ult){
     g.spawn = Math.max(.55, 1.9 - w * .12) * (.7 + Math.random() * .6);
-    if (g.foes.length < Math.min(12, 3 + w)) spawnFoe(w);
+    if (g.foes.length < Math.min(14, 4 + w)) spawnFoe(w);
   }
   // 적 이동 + 사격 (필살기 중에는 멈춤)
   if (!g.ult) for (const f of g.foes){

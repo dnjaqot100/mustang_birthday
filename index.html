@@ -54,29 +54,43 @@ input[type=text]{width:100%;background:#141414;border:1px solid var(--line2);col
 .mus.jolt{animation:jolt .3s}
 @keyframes jolt{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.mus.jolt{animation:none}}
-@media(min-width:880px) and (max-width:1099px){body:not(.touch) :is(.play,.hud){max-width:calc(100svh - 250px);min-width:340px;margin-left:auto;margin-right:auto}}
+@media(min-width:880px) and (max-width:1099px){body:not(.touch) :is(.play,.hud){max-width:calc(100svh - 320px);min-width:340px;margin-left:auto;margin-right:auto}}
 @media(min-width:1100px){
-  body:not(.touch) .play{display:grid;grid-template-columns:240px minmax(0,calc(100svh - 170px));justify-content:center;align-items:stretch;gap:12px}
+  body:not(.touch) .play{display:grid;grid-template-columns:240px minmax(0,calc(100svh - 170px));grid-template-rows:1fr auto;justify-content:center;align-items:stretch;gap:12px}
+  body:not(.touch) .scope{grid-area:1/2/3/3}body:not(.touch) .ult{grid-area:2/1;margin:0}
   body:not(.touch) .hud{max-width:calc(100svh + 82px);margin:0 auto}
   body:not(.touch) .mus{flex-direction:column;margin:0;gap:0}
   body:not(.touch) .por{width:100%;height:auto;flex:1;min-height:300px}
   body:not(.touch) .ph span{display:block}body:not(.touch) .ph svg{width:96px}
   body:not(.touch) .say{align-self:stretch;padding:12px 14px 14px;min-height:104px;border-top:1px solid #d9b45f55}
 }
+.gold{color:var(--gold)}
+.ult{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;width:100%;margin:0 0 8px;padding:10px 14px;background:#151515;color:var(--dim);border:1px solid #d9b45f55;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ult::before{content:"";position:absolute;inset:0;z-index:-1;background:#d9b45f33;transform:scaleX(var(--c,0));transform-origin:0 50%}
+.ult b{font:400 15px "Share Tech Mono",monospace;color:var(--gold)}
+.ult small{flex-basis:100%;font-weight:400;font-size:12px}
+.ult.on{background:var(--gold);color:#0c0c0c;border-color:var(--gold);animation:ready 1s ease-in-out infinite alternate}
+.ult.on b{color:#0c0c0c}
+@keyframes ready{to{box-shadow:0 0 18px #d9b45faa}}
+@media(prefers-reduced-motion:reduce){.ult.on{animation:none}}
 .pad{display:none;position:relative;height:150px;border:1px solid var(--line2);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pad span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12.5px;color:var(--dim);pointer-events:none}
 .pad i{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px;border:1px solid var(--dim);border-radius:50%;pointer-events:none}
 .pad i::after{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--ph);opacity:.55;transform:translate(var(--x,0px),var(--y,0px))}
 .touch .wrap{grid-template-columns:minmax(0,1fr)}
 .touch .pad{display:block;margin-top:8px}
+.touch .ult{display:none}
+.touch.playing .ult{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;grid-area:u;margin:0;padding:8px;text-align:center}
+.touch .ult::before{transform:scaleY(var(--c,0));transform-origin:50% 100%}
+.touch .ult small{display:none}.touch .ult span{font-size:20px}
 .touch .scope:has(#ovOver:not(.hidden)) ~ .pad{display:none}
 .touch.playing header,.touch.playing .board{display:none}
 .touch.playing .wrap{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.touch.playing .play{display:grid;grid-template:"m" auto "s" auto "l" auto/minmax(0,1fr);gap:8px}
+.touch.playing .play{display:grid;grid-template:"m m" auto "s s" auto "l u" auto/minmax(0,1fr) 118px;gap:8px}
 .touch.playing .mus{grid-area:m;margin:0}.touch.playing .pad{grid-area:l;margin:0}
 .touch.playing .scope{grid-area:s;justify-self:center;width:100%;max-width:max(200px,calc(100vh - 300px));max-width:max(200px,calc(100svh - 300px))}
 @media(orientation:landscape){
-  .touch.playing .play{grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100vh - 50px),62vw);grid-template:"m s" auto "l s" 1fr/minmax(0,1fr) min(calc(100svh - 50px),62vw)}
+  .touch.playing .play{grid-template:"m m s" auto "l u s" 1fr/minmax(0,1fr) 118px min(calc(100vh - 50px),62vw);grid-template:"m m s" auto "l u s" 1fr/minmax(0,1fr) 118px min(calc(100svh - 50px),62vw)}
   .touch.playing .scope{max-width:none}
   .touch .scope:has(#ovStart:not(.hidden)){overflow:hidden}.touch .scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}.touch #ovStart{position:relative}
   .touch.playing .pad{height:auto}.touch.playing .pad i{top:62%}
@@ -131,7 +145,7 @@ addEventListener('pointerdown', e => {
       <div class="ov" id="ovStart">
         <div class="card">
           <h2>출격 준비</h2>
-          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>레이더 화면을 누르는 곳으로 사격 (누르고 있으면 연속)</span><br>전함 중앙의 흰 점에 맞을 때만 피격됩니다.</p>
+          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>레이더 화면을 누르는 곳으로 사격 (누르고 있으면 연속)</span><br>전함 중앙의 흰 점에 맞을 때만 피격됩니다.<br><span class="gold">적을 격추해 게이지를 채우면 필살기 <span class="pc">(E 키, 우클릭)</span></span></p>
           <button id="go">출격</button>
         </div>
       </div>
@@ -155,6 +169,7 @@ addEventListener('pointerdown', e => {
         </div>
       </div>
     </div>
+    <button type="button" class="ult" id="ult" aria-disabled="true"><b>SKY DOMINANCE</b><span id="ultT">0%</span><small class="pc">E 키 또는 우클릭</small></button>
     <div class="pad" id="padM"><i></i><span>이동</span></div>
     </div>
   </section>
@@ -194,6 +209,9 @@ const LINES = {
   warn: ['battle', 2, ['적 전함이군. 아가씨보단 못생겼어.', '큰 놈이 온다. 탄막 사이로 파고들어.']],
   heavy:['cigar', 2, ['그 정도로 놀랄 일인가?', '전함이라더니, 고철이었군.', '불꽃 하나는 볼만하네.']],
   idle: ['calm', 0, ['산책 나왔나?', '지루한데. 뭐라도 맞혀 봐.', '적은 저쪽이야. 내 얼굴 말고.']],
+  ready:['smirk', 2, ['조준 끝났어. 명령만 내려.', '아가씨가 준비됐다는군. 언제 쏠 거지?']],
+  ult:  ['battle', 4, ['Sky Dominance. 전부 내 조준 안이야.', '고개 숙여. 하늘이 무너질 테니까.', '이 하늘에서 도망칠 곳은 없어.']],
+  ultend:['cigar', 5, ['그 정도로 놀랄 일인가?', '평탄화 완료. 깔끔하군.', '아가씨, 수고했어.']],
   hit:  ['angry', 3, ['……방금, 아가씨가 긁혔는데.', '눈은 장식인가?', '한 번은 봐주지.']],
   last: ['angry', 4, ['다음은 없어. 똑바로 몰아.', '추락하면 내가 널 가만둘 것 같아?']],
   low:  ['calm', 5, ['벌써 끝이야? 몸도 안 풀렸는데.', '다시 타. 이대로 내릴 생각은 말고.']],
@@ -245,7 +263,7 @@ const EDGE = R - 16;      // 플레이어 이동 한계
 let g;
 function reset(){
   g = {mode:'ready', t:0, score:0, hull:3, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
-       cd:0, sweep:0, flash:0, inv:0, spawn:.6, w:1, quiet:0, aim:-Math.PI/2,
+       cd:0, sweep:0, flash:0, inv:0, spawn:.6, w:1, quiet:0, charge:0, ult:null, aim:-Math.PI/2,
        p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
 }
 reset();
@@ -257,7 +275,7 @@ function clampP(o){ const dx = o.x - C, dy = o.y - C, d = Math.hypot(dx, dy); if
 // 마우스와 터치 공통: 누른 지점을 조준하고, 누르고 있는 동안 사격
 let aimId = null;
 cv.addEventListener('pointerdown', e => {
-  if (g.mode !== 'play' || (aimId !== null && aimId !== e.pointerId)) return;
+  if (g.mode !== 'play' || (e.pointerType === 'mouse' && e.button !== 0) || (aimId !== null && aimId !== e.pointerId)) return;
   e.preventDefault(); aimId = e.pointerId; cv.setPointerCapture(aimId);
   g.mouse = pos(e); g.fire = true; g.tap = e.pointerType === 'touch';
 });
@@ -285,6 +303,12 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { delete g.keys[e.code]; });
 addEventListener('blur', () => { g.keys = {}; g.fire = false; g.move = null; });
+
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.metaKey && g.mode === 'play'){ e.preventDefault(); skyDominance(); } });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => { if (e.button === 2) skyDominance(); });
+$('ult').addEventListener('pointerdown', e => { e.preventDefault(); skyDominance(); });
+$('ult').addEventListener('click', () => skyDominance());
 
 $('go').onclick = start;
 $('again').onclick = start;
@@ -321,7 +345,31 @@ function shootFoe(f, w){
   else if (f.ty === 'f'){ for (const o of [-.28, 0, .28]) put(aim + o, v * 1.1); }
   else { const n = Math.min(20, 9 + w); f.spin += .5; for (let i = 0; i < n; i++) put(f.spin + i / n * TAU, v * .75); }
 }
+/* 필살기 Sky Dominance: 탄환을 지우고, 모든 적에게 조준 마킹을 찍은 뒤 차례로 폭격 */
+const FULL = 360;   // 게이지를 채우는 데 필요한 격추 점수(배율 제외). 낮출수록 자주 쓸 수 있음
+function addCharge(n){
+  if (g.ult || g.charge >= FULL) return;
+  g.charge = Math.min(FULL, g.charge + n); if (g.charge >= FULL) say('ready');
+}
+function skyDominance(){
+  if (g.mode !== 'play' || g.ult || g.charge < FULL) return;
+  g.charge = 0; g.bullets = []; say('ult');
+  const marks = g.foes.map(f => ({f, x:f.x, y:f.y}));
+  for (let i = 0; i < 9; i++) marks.push(randPoint(R - 30));
+  marks.sort(() => Math.random() - .5).forEach((m, i) => { m.in = i * .025; m.at = .95 + i * .055; });
+  g.ult = {t:0, marks, end:.95 + marks.length * .055 + .25};
+}
+function updateUlt(dt){
+  const u = g.ult; u.t += dt; g.bullets = [];
+  for (const m of u.marks) if (!m.done && u.t >= m.at){
+    m.done = true;
+    g.fx.push({x:m.x, y:m.y, t:0, m:.45, r:0, beam:true}, {x:m.x, y:m.y, t:0, m:.55, r:52, c:'217,180,95'}, {x:m.x, y:m.y, t:0, m:.35, r:26, c:'255,255,255'});
+    if (m.f && m.f.hp > 0){ m.f.hp = 0; g.score += m.f.pts * mult(); g.lastKill = g.t; g.quiet = 0; }
+  }
+  if (u.t >= u.end){ g.ult = null; g.inv = Math.max(g.inv, .8); g.spawn = Math.max(g.spawn, .8); say('ultend'); }
+}
 function kill(f){
+  addCharge(f.pts);
   const m0 = mult(); g.quiet = 0;
   g.combo = (g.t - g.lastKill < 2.5) ? g.combo + 1 : 1; g.lastKill = g.t;
   g.score += f.pts * mult();
@@ -364,14 +412,15 @@ function update(dt){
     for (const o of [-5, 5]) g.shots.push({x:p.x + Math.cos(g.aim) * 14 - Math.sin(g.aim) * o, y:p.y + Math.sin(g.aim) * 14 + Math.cos(g.aim) * o, a:g.aim});
     g.cd = .17;
   }
+  if (g.ult) updateUlt(dt);
   // 적 출현
-  g.spawn -= dt;
-  if (g.spawn <= 0){
+  if (!g.ult) g.spawn -= dt;
+  if (g.spawn <= 0 && !g.ult){
     g.spawn = Math.max(.55, 1.9 - w * .12) * (.7 + Math.random() * .6);
     if (g.foes.length < Math.min(14, 4 + w)) spawnFoe(w);
   }
-  // 적 이동 + 사격
-  for (const f of g.foes){
+  // 적 이동 + 사격 (필살기 중에는 멈춤)
+  if (!g.ult) for (const f of g.foes){
     const d = dist(f, f.to), step = f.sp * dt; f.hit -= dt;
     if (d <= step + 2) pickTarget(f);
     else { f.x += (f.to.x - f.x) / d * step; f.y += (f.to.y - f.y) / d * step; }
@@ -469,10 +518,25 @@ function draw(){
       ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 4 + Math.max(0, f.cd) * 40, 0, TAU); ctx.stroke();
     }
   }
+  // 필살기 조준 마킹
+  if (g.ult){
+    const u = g.ult; ctx.fillStyle = `rgba(0,0,0,${Math.min(.45, u.t * 2)})`; ctx.fillRect(0, 0, S, S);
+    for (const m of u.marks){
+      if (m.done || u.t < m.in) continue;
+      const z = 1 + Math.max(0, 1 - (u.t - m.in) / .3) * 1.6, a = m.f ? 26 * z : 16 * z;
+      if (m.f) ship(SHAPE[m.f.ty], m.x, m.y, m.f.ang, TYPES[m.f.ty].c, '30'), ctx.restore();
+      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate((z - 1) * .8); ctx.strokeStyle = '#d9b45f'; ctx.lineWidth = m.f ? 2.2 : 1.3; ctx.beginPath();
+      for (const [i, j] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ ctx.moveTo(i * a, j * a * .5); ctx.lineTo(i * a, j * a); ctx.lineTo(i * a * .5, j * a); }
+      ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke(); ctx.restore();
+    }
+  }
   // 아군 포탄
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#f0cf80'; ctx.beginPath();
   for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 11, s.y - Math.sin(s.a) * 11); ctx.lineTo(s.x, s.y); } ctx.stroke();
   // 폭발
+  for (const e of g.fx) if (e.beam){ // 상공에서 떨어지는 포격
+    const v = 1 - e.t / e.m; ctx.fillStyle = `rgba(217,180,95,${v * .55})`; ctx.fillRect(e.x - 9 * v, 0, 18 * v, e.y); ctx.fillStyle = `rgba(255,255,255,${v})`; ctx.fillRect(e.x - 2.5 * v, 0, 5 * v, e.y);
+  }
   for (const e of g.fx){ const u = e.t / e.m; ctx.strokeStyle = `rgba(${e.c},${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
   // 플레이어 전함
   if (g.mode !== 'over' && !(g.inv > 0 && Math.floor(g.t * 12) % 2)){
@@ -494,6 +558,7 @@ function draw(){
     const a = d * Math.PI / 180, o = R + (d % 30 ? 5 : 11);
     ctx.beginPath(); ctx.moveTo(C + Math.cos(a) * R, C + Math.sin(a) * R); ctx.lineTo(C + Math.cos(a) * o, C + Math.sin(a) * o); ctx.stroke();
   }
+  if (g.ult){ ctx.fillStyle = '#d9b45f'; ctx.font = '24px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('SKY DOMINANCE', 14, 12); }
   // 연속 격추 배율
   if (g.mode === 'play' && mult() > 1 && g.t - g.lastKill < 2.5){
     ctx.fillStyle = '#d9b45f'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
@@ -502,6 +567,9 @@ function draw(){
   $('hs').textContent = g.score.toLocaleString();
   $('hh').textContent = '■'.repeat(Math.max(g.hull, 0)) + '□'.repeat(3 - Math.max(g.hull, 0));
   $('hw').textContent = wave();
+  const c = g.charge / FULL, on = c >= 1 && g.mode === 'play', ub = $('ult');
+  ub.style.setProperty('--c', c); ub.classList.toggle('on', on); ub.setAttribute('aria-disabled', !on);
+  $('ultT').textContent = g.ult ? '폭격 중' : on ? '발동!' : Math.floor(c * 100) + '%';
 }
 let last = performance.now();
 (function frame(now){ const dt = Math.min(.033, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frame); })(last);

@@ -79,19 +79,18 @@ input[type=text]{width:100%;background:#141414;border:1px solid var(--line2);col
 .pad i::after{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--ph);opacity:.55;transform:translate(var(--x,0px),var(--y,0px))}
 .touch .wrap{grid-template-columns:minmax(0,1fr)}
 .touch .pad{display:block}
-#mini{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
-.touch .play{display:grid;grid-template:"m m m" auto "s s s" auto "l u a" auto/minmax(0,1fr) 78px minmax(0,1fr);gap:8px}
-.touch .mus{grid-area:m;margin:0}.touch .scope{grid-area:s;justify-self:center;width:100%}#padM{grid-area:l}#padA{grid-area:a}
+.touch .play{display:grid;grid-template:"m m" auto "s s" auto "l u" auto/minmax(0,1fr) 118px;gap:8px}
+.touch .mus{grid-area:m;margin:0}.touch .scope{grid-area:s;justify-self:center;width:100%}#padM{grid-area:l}
 .touch .ult{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;grid-area:u;margin:0;padding:4px;text-align:center}
 .touch .ult::before{transform:scaleY(var(--c,0));transform-origin:50% 100%}
-.touch .ult b{font-size:13px;line-height:1.2}.touch .ult small{display:none}.touch .ult span{font-size:17px}
+.touch .ult b{font-size:15px;line-height:1.2}.touch .ult small{display:none}.touch .ult span{font-size:20px}
 .touch .play:has(#ovOver:not(.hidden)){display:block}
 .touch .play:has(#ovOver:not(.hidden)) :is(.pad,.ult){display:none}.touch .play:has(#ovOver:not(.hidden)) .mus{margin-bottom:8px}
 .touch.playing header,.touch.playing .board{display:none}
 .touch.playing .wrap{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .touch.playing .scope{max-width:max(200px,calc(100vh - 300px));max-width:max(200px,calc(100svh - 300px))}
 @media(orientation:landscape){
-  .touch .play{grid-template:"m s u" auto "l s a" 1fr/minmax(0,1fr) min(calc(100vh - 50px),46vw) minmax(0,1fr);grid-template:"m s u" auto "l s a" 1fr/minmax(0,1fr) min(calc(100svh - 50px),46vw) minmax(0,1fr)}
+  .touch .play{grid-template:"m s u" auto "l s u" 1fr/minmax(0,1fr) min(calc(100vh - 50px),46vw) 130px;grid-template:"m s u" auto "l s u" 1fr/minmax(0,1fr) min(calc(100svh - 50px),46vw) 130px}
   .touch.playing .scope{max-width:none}
   .touch .por{width:58px}.touch .say p{font-size:13px}.touch .mus{min-height:84px}
   .touch .scope:has(#ovStart:not(.hidden)){overflow:hidden}.touch .scope:has(#ovStart:not(.hidden)) canvas{position:absolute;inset:0}.touch #ovStart{position:relative}
@@ -127,13 +126,13 @@ addEventListener('pointerdown', e => {
   <header>
     <h1>VALKYRIE</h1>
     <p id="dday"></p>
-    <p>머스탱의 전함으로 탄환을 피하며 적기를 격추하세요. 선체 3칸을 모두 잃으면 작전이 끝납니다.</p>
+    <p>머스탱의 전함으로 탄환을 피하며 적기를 격추하세요. 선체 5칸을 모두 잃으면 작전이 끝납니다.</p>
   </header>
 
   <section>
     <div class="hud mono">
       <span>점수<b id="hs">0</b></span>
-      <span>선체<b id="hh">■■■</b></span>
+      <span>선체<b id="hh">■■■■■</b></span>
       <span>웨이브<b id="hw">1</b></span>
     </div>
     <div class="play">
@@ -147,7 +146,7 @@ addEventListener('pointerdown', e => {
       <div class="ov" id="ovStart">
         <div class="card">
           <h2>출격 준비</h2>
-          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>오른쪽 조준 패드를 누르면 같은 위치로 사격<br>패드에 보이는 점이 적이에요</span><br>전함 중앙의 흰 점에 맞을 때만 피격됩니다.<br><span class="gold">적을 격추해 게이지를 채우면 필살기 <span class="pc">(E 키, 우클릭)</span></span></p>
+          <p><span class="pc">이동 WASD 또는 방향키<br>조준 마우스, 사격 클릭 유지<br>Shift를 누르면 천천히 정밀 이동</span><span class="mo">조이스틱으로 이동<br>조준과 사격은 자동, 피하는 데만 집중하세요</span><br>전함 중앙의 흰 점에 맞을 때만 피격됩니다.<br><span class="gold">적을 격추해 게이지를 채우면 필살기 <span class="pc">(E 키, 우클릭)</span></span></p>
           <button id="go">출격</button>
         </div>
       </div>
@@ -173,7 +172,6 @@ addEventListener('pointerdown', e => {
     </div>
     <button type="button" class="ult" id="ult" aria-disabled="true"><b>SKY DOMINANCE</b><span id="ultT">0%</span><small class="pc">E 키 또는 우클릭</small></button>
     <div class="pad" id="padM"><i></i><span>이동</span></div>
-    <div class="pad" id="padA"><canvas id="mini"></canvas><span>조준·사격</span></div>
     </div>
   </section>
 
@@ -263,14 +261,15 @@ const TYPES = {
 };
 const HIT = 4;            // 플레이어 피격 판정 반지름 (전함 중앙의 흰 점)
 const EDGE = R - 16;      // 플레이어 이동 한계
+const HULL = 5;           // 선체 칸 수
 let g;
 function reset(){
-  g = {mode:'ready', t:0, score:0, hull:3, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
+  g = {mode:'ready', t:0, score:0, hull:HULL, combo:0, lastKill:-99, shots:[], foes:[], bullets:[], fx:[],
        cd:0, sweep:0, flash:0, inv:0, spawn:.6, w:1, quiet:0, charge:0, ult:null, aim:-Math.PI/2,
        p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
 }
 reset();
-const wave = () => 1 + Math.floor(g.t / 20);
+const wave = () => 1 + Math.floor(g.t / 25);     // 25초마다 웨이브 상승
 
 /* ---------- 입력 ---------- */
 function pos(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) / r.width * S, y:(e.clientY - r.top) / r.height * S}; }
@@ -284,35 +283,6 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => { if (g.mode === 'play' && (aimId === null || aimId === e.pointerId)) g.mouse = pos(e); });
 ['pointerup','pointercancel','lostpointercapture'].forEach(n => cv.addEventListener(n, e => { if (e.pointerId === aimId){ aimId = null; g.fire = false; } }));
-// 모바일 조준 패드: 레이더의 축소판. 누른 위치가 레이더의 같은 위치로 조준된다 (손가락이 레이더를 가리지 않음)
-const padA = $('padA'), mini = $('mini'), mx = mini.getContext('2d');
-function padGeo(){ const w = padA.clientWidth, h = padA.clientHeight, r = Math.min(w / 2 - 6, (h - 28) / 2 - 4); return {w, h, r, x:w / 2, y:(h - 24) / 2}; }
-function padAim(e){
-  const b = padA.getBoundingClientRect(), m = padGeo();
-  let dx = (e.clientX - b.left - padA.clientLeft - m.x) / m.r, dy = (e.clientY - b.top - padA.clientTop - m.y) / m.r; const d = Math.hypot(dx, dy);
-  if (d > 1){ dx /= d; dy /= d; }
-  g.mouse = {x:C + dx * R, y:C + dy * R};
-}
-padA.addEventListener('pointerdown', e => {
-  e.preventDefault(); if (g.mode !== 'play' || aimId !== null) return;
-  aimId = e.pointerId; padA.setPointerCapture(aimId); padAim(e); g.fire = g.tap = true;
-});
-padA.addEventListener('pointermove', e => { if (e.pointerId === aimId && g.mode === 'play') padAim(e); });
-['pointerup','pointercancel','lostpointercapture'].forEach(n => padA.addEventListener(n, e => { if (e.pointerId === aimId){ aimId = null; g.fire = false; } }));
-function drawMini(){
-  const m = padGeo(), q = Math.min(devicePixelRatio || 1, 2), W = Math.round(m.w * q), H = Math.round(m.h * q);
-  if (!W) return;
-  if (mini.width !== W || mini.height !== H){ mini.width = W; mini.height = H; }
-  mx.setTransform(q, 0, 0, q, 0, 0); mx.clearRect(0, 0, m.w, m.h); mx.translate(m.x, m.y);
-  const z = m.r / R, dot = (o, r, c) => { mx.fillStyle = c; mx.beginPath(); mx.arc((o.x - C) * z, (o.y - C) * z, r, 0, TAU); mx.fill(); };
-  mx.lineWidth = 1; mx.strokeStyle = '#8f8f8f'; mx.beginPath(); mx.arc(0, 0, m.r, 0, TAU); mx.stroke();
-  mx.strokeStyle = '#3d3d3d'; mx.beginPath(); mx.moveTo(-m.r, 0); mx.lineTo(m.r, 0); mx.moveTo(0, -m.r); mx.lineTo(0, m.r); mx.stroke();
-  if (g.mode === 'over') return;
-  for (const f of g.foes) if (dist(f, {x:C, y:C}) < R) dot(f, f.ty === 'h' ? 5.5 : 3.5, '#e6e6e6');
-  dot(g.p, 4, '#d9b45f');
-  if (g.fire && g.tap && g.mouse){ mx.strokeStyle = '#d9b45f'; mx.lineWidth = 2; mx.beginPath(); mx.arc((g.mouse.x - C) * z, (g.mouse.y - C) * z, 13, 0, TAU); mx.stroke(); }
-}
-
 // 모바일 이동 스틱: 누른 지점을 기준으로 민 방향과 세기(0~1)를 g[key] 에 저장
 function stick(el, key){
   const knob = el.querySelector('i'), MAX = 40; let id = null, ox = 0, oy = 0;
@@ -371,7 +341,7 @@ function spawnFoe(w){
   g.foes.push(f);
 }
 function shootFoe(f, w){
-  const v = Math.min(210, 105 + w * 6), aim = Math.atan2(g.p.y - f.y, g.p.x - f.x);
+  const v = Math.min(180, 78 + w * 6), aim = Math.atan2(g.p.y - f.y, g.p.x - f.x);
   const put = (a, sp) => g.bullets.push({x:f.x + Math.cos(a) * f.r, y:f.y + Math.sin(a) * f.r, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp});
   if (f.ty === 's'){ put(aim, v); if (w >= 5) put(aim, v * .75); }
   else if (f.ty === 'f'){ for (const o of [-.28, 0, .28]) put(aim + o, v * 1.1); }
@@ -410,7 +380,7 @@ function kill(f){
 }
 const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
 function hurt(){
-  g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 1.8;
+  g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 2.2;
   g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,255,255'});
   g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
 }
@@ -426,10 +396,17 @@ function movePlayer(dt){
   }
   clampP(p); p.mv = Math.hypot(p.x - x0, p.y - y0) > .2;
 }
+const AUTO_CD = .22, HAND_CD = .17;   // 발사 간격(초). 모바일 자동 사격은 직접 조준보다 느리게 해서 PC 와 균형을 맞춤
 const ASSIST = 12 * Math.PI / 180;   // 터치 조준 보정 각도(도). 0 으로 하면 보정 없음
-function aimPlayer(){ // 모든 기기에서 직접 조준 (전체 자동 조준은 없음)
+function aimPlayer(){ // 모든 기기에서 직접 조준 
   const p = g.p;
   if (g.mouse && dist(g.mouse, p) > 8) g.aim = Math.atan2(g.mouse.y - p.y, g.mouse.x - p.x);
+  g.auto = false;
+  if (!g.fire && !g.ult && document.body.classList.contains('touch')){ // 모바일: 가장 가까운 적을 자동으로 조준하고 사격
+    let near = 1e9, to = null;
+    for (const f of g.foes){ const d = dist(f, p); if (d < near && dist(f, {x:C, y:C}) < R){ near = d; to = f; } }
+    if (to){ g.aim = Math.atan2(to.y - p.y, to.x - p.x); g.auto = true; }
+  }
   if (g.tap && g.fire){ // 터치 보정: 손가락은 마우스보다 부정확하므로, 조준 방향 가까이에 있는 적 쪽으로만 살짝 맞춤
     let best = ASSIST, to = null;
     for (const f of g.foes){ const a = Math.atan2(f.y - p.y, f.x - p.x), d = Math.abs(Math.atan2(Math.sin(a - g.aim), Math.cos(a - g.aim))); if (d < best && dist(f, {x:C, y:C}) < R){ best = d; to = a; } }
@@ -445,17 +422,17 @@ function update(dt){
   g.quiet += dt; if (g.quiet > 10){ g.quiet = 0; say('idle'); }
   if (performance.now() > sayUntil) setFace('battle');
   movePlayer(dt); aimPlayer();
-  const firing = g.fire || g.keys.Space;
+  const firing = g.fire || g.keys.Space || g.auto;
   if (firing && g.cd <= 0){
     for (const o of [-5, 5]) g.shots.push({x:p.x + Math.cos(g.aim) * 14 - Math.sin(g.aim) * o, y:p.y + Math.sin(g.aim) * 14 + Math.cos(g.aim) * o, a:g.aim});
-    g.cd = .17;
+    g.cd = g.auto ? AUTO_CD : HAND_CD;
   }
   if (g.ult) updateUlt(dt);
   // 적 출현
   if (!g.ult) g.spawn -= dt;
   if (g.spawn <= 0 && !g.ult){
     g.spawn = Math.max(.55, 1.9 - w * .12) * (.7 + Math.random() * .6);
-    if (g.foes.length < Math.min(14, 4 + w)) spawnFoe(w);
+    if (g.foes.length < Math.min(12, 3 + w)) spawnFoe(w);
   }
   // 적 이동 + 사격 (필살기 중에는 멈춤)
   if (!g.ult) for (const f of g.foes){
@@ -601,10 +578,9 @@ function draw(){
   if (g.mode === 'play' && mult() > 1 && g.t - g.lastKill < 2.5){
     ctx.fillStyle = '#d9b45f'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
   }
-  if (document.body.classList.contains('touch')) drawMini();
   // HUD
   $('hs').textContent = g.score.toLocaleString();
-  $('hh').textContent = '■'.repeat(Math.max(g.hull, 0)) + '□'.repeat(3 - Math.max(g.hull, 0));
+  $('hh').textContent = '■'.repeat(Math.max(g.hull, 0)) + '□'.repeat(HULL - Math.max(g.hull, 0));
   $('hw').textContent = wave();
   const c = g.charge / FULL, on = c >= 1 && g.mode === 'play', ub = $('ult');
   ub.style.setProperty('--c', c); ub.classList.toggle('on', on); ub.setAttribute('aria-disabled', !on);

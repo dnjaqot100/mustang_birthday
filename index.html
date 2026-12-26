@@ -220,8 +220,8 @@ const LINES = {
   reg:  ['smirk', 5, ['이름은 기억해 두지. 영광으로 알아.', '더 위로 올라와. 거긴 내 눈에 안 띄어.']],
   top:  ['fond', 5, ['마음에 들어. 넌 이제 내 거야.', '이리 와. 얼굴 좀 제대로 보게.']]
 };
-const pics = {}; let faceNow = '', sayUntil = 0, sayPr = -1, lastLine = '';
-for (const f in FACES){ const im = new Image(); im.onload = () => { pics[f] = im.src; const n = faceNow; faceNow = ''; setFace(n); }; im.src = 'mustang/' + f + '.png'; }
+const pics = {}, art = {}; let faceNow = '', sayUntil = 0, sayPr = -1, lastLine = '';
+for (const f in FACES){ const im = new Image(); im.onload = () => { pics[f] = im.src; art[f] = im; const n = faceNow; faceNow = ''; setFace(n); }; im.src = 'mustang/' + f + '.png'; }
 function setFace(f){
   if (f === faceNow) return; faceNow = f;
   const src = pics[f] || pics.calm, el = $('face');
@@ -269,6 +269,7 @@ function reset(){
        p:{x:C, y:C, mv:false}, mouse:null, fire:false, tap:false, move:null, keys:{}, sent:false};
 }
 reset();
+const clearFx = () => Object.assign(V, {bits:[], pops:[], later:[], shake:0, flash:0, slow:0, banner:null, last:1});
 const wave = () => 1 + Math.floor(g.t / 20);     // 20초마다 웨이브 상승
 
 /* ---------- 입력 ---------- */
@@ -315,7 +316,7 @@ $('ult').addEventListener('click', () => skyDominance());
 $('go').onclick = start;
 $('again').onclick = start;
 function start(){
-  reset(); g.mode = 'play'; sayUntil = 0; say('start'); document.activeElement.blur();
+  reset(); clearFx(); g.mode = 'play'; V.banner = {t:0, a:'SORTIE', b:'발키리 출격'}; sayUntil = 0; say('start'); document.activeElement.blur();
   $('ovStart').classList.add('hidden'); $('ovOver').classList.add('hidden');
   document.body.classList.add('playing'); fit();
   if (document.body.classList.contains('touch')) scrollTo(0, 0);
@@ -347,6 +348,83 @@ function shootFoe(f, w){
   else if (f.ty === 'f'){ for (const o of [-.28, 0, .28]) put(aim + o, v * 1.1); }
   else { const n = Math.min(20, 9 + w); f.spin += .5; for (let i = 0; i < n; i++) put(f.spin + i / n * TAU, v * .75); }
 }
+/* ---------- 연출 (게임 규칙과 무관, 보이는 것만 담당) ---------- */
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;   // 움직임 줄이기 설정이면 흔들림과 번쩍임을 끔
+const GOLD = '217,180,95', WHITE = '255,255,255';
+const V = {bits:[], pops:[], later:[], shake:0, flash:0, flashC:GOLD, slow:0, banner:null, pop:0, last:1, ox:0, oy:0,
+  stars:Array.from({length:80}, () => ({x:Math.random() * S, y:Math.random() * S, z:.25 + Math.random() * .75}))};
+const glowSprite = c => { const o = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${c},1)`); q.addColorStop(.35, `rgba(${c},.35)`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return o; };
+const GLOW = {[GOLD]:glowSprite(GOLD), [WHITE]:glowSprite(WHITE)};
+function glow(x, y, rad, c, a){ ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.drawImage(GLOW[c], x - rad, y - rad, rad * 2, rad * 2); ctx.globalAlpha = 1; }
+const shake = n => { if (!CALM) V.shake = Math.max(V.shake, n); };
+const flash = (a, c) => { if (!CALM){ V.flash = Math.max(V.flash, a); V.flashC = c; } };
+const after = (sec, fn) => V.later.push({t:sec, fn});
+function burst(x, y, n, v, c, o = {}){
+  for (let i = 0; i < n && V.bits.length < 450; i++){
+    const a = o.a === undefined ? Math.random() * TAU : o.a + (Math.random() - .5) * (o.spread || .6), q = v * (.25 + Math.random() * .75);
+    V.bits.push({x, y, vx:Math.cos(a) * q, vy:Math.sin(a) * q, t:0, m:(o.m || .6) * (.6 + Math.random() * .6), s:(o.s || 2) * (.6 + Math.random() * .8), c, shard:o.shard, r:Math.random() * TAU, w:(Math.random() - .5) * 14});
+  }
+}
+function boom(f){ // 적 격추
+  const big = f.ty === 'h';
+  g.fx.push({x:f.x, y:f.y, t:0, m:.45, r:f.r * 1.9, glow:GOLD});
+  burst(f.x, f.y, big ? 34 : 14, big ? 260 : 190, GOLD, {m:.7}); burst(f.x, f.y, big ? 14 : 6, 110, WHITE, {m:.9, s:big ? 7 : 5, shard:true});
+  shake(big ? 9 : 2.5);
+  if (big){ // 전함은 연쇄 폭발
+    V.slow = .16; flash(.22, GOLD);
+    for (let i = 1; i <= 5; i++) after(i * .09, () => { const x = f.x + (Math.random() - .5) * 60, y = f.y + (Math.random() - .5) * 44; g.fx.push({x, y, t:0, m:.4, r:30, glow:GOLD}, {x, y, t:0, m:.4, r:34, c:WHITE}); burst(x, y, 12, 200, GOLD); shake(5); });
+    after(.55, () => g.fx.push({x:f.x, y:f.y, t:0, m:.7, r:130, c:GOLD, lw:4}));
+  }
+}
+function updateFx(dt){
+  g.fx.forEach(e => e.t += dt); g.fx = g.fx.filter(e => e.t < e.m);
+  for (const b of V.bits){ b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; const d = 1 - 2.6 * dt; b.vx *= d; b.vy *= d; b.r += b.w * dt; }
+  V.bits = V.bits.filter(b => b.t < b.m);
+  for (const o of V.pops) o.t += dt; V.pops = V.pops.filter(o => o.t < .8);
+  const due = []; V.later = V.later.filter(o => (o.t -= dt) > 0 || (due.push(o), false)); due.forEach(o => o.fn());
+  V.shake *= Math.exp(-7 * dt); if (V.shake < .2) V.shake = 0;
+  V.flash = Math.max(0, V.flash - dt * .9); V.pop = Math.max(0, V.pop - dt * 4);
+  if (V.banner && (V.banner.t += dt) > 1.5) V.banner = null;
+  V.ox = (Math.random() - .5) * 2 * V.shake; V.oy = (Math.random() - .5) * 2 * V.shake;
+  const sp = 14 + Math.min(10, wave()) * 5 + (g.ult ? 160 : 0);
+  for (const o of V.stars){ o.y += sp * o.z * dt; if (o.y > S){ o.y = 0; o.x = Math.random() * S; } }
+  if (g.mode !== 'play') return;
+  const p = g.p, tail = {x:p.x - Math.cos(g.aim) * 23, y:p.y - Math.sin(g.aim) * 23};
+  if (Math.random() < dt * (p.mv ? 55 : 18)) burst(tail.x, tail.y, 1, p.mv ? 95 : 50, GOLD, {a:g.aim + Math.PI, spread:.5, m:.5, s:1.8});
+  for (const f of g.foes){
+    if (f.ty === 'f' && Math.random() < dt * 26) burst(f.x - Math.cos(f.ang) * 11, f.y - Math.sin(f.ang) * 11, 1, 30, WHITE, {a:f.ang + Math.PI, m:.35, s:1.3});
+    if (f.ty === 'h' && f.hp < f.max * .5 && Math.random() < dt * 16) burst(f.x + (Math.random() - .5) * 30, f.y + (Math.random() - .5) * 14, 1, 40, GOLD, {m:.6, s:2.4}); // 반파된 전함의 불꽃
+    const d = (((g.sweep - Math.atan2(f.y - C, f.x - C)) % TAU) + TAU) % TAU;   // 레이더 스윕이 지나간 적은 탐지 신호
+    if (d < .12 && !(f.ping > g.t)){ f.ping = g.t + 1; g.fx.push({x:f.x, y:f.y, t:0, m:.7, r:f.r + 16, c:WHITE, lw:1}); }
+  }
+}
+function drawBits(){
+  for (const b of V.bits){
+    const a = 1 - b.t / b.m;
+    if (b.shard){ ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.strokeStyle = `rgba(${b.c},${a})`; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-b.s, b.s * .6); ctx.lineTo(b.s, 0); ctx.lineTo(-b.s * .4, -b.s * .7); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+    else { ctx.strokeStyle = `rgba(${b.c},${a})`; ctx.lineWidth = b.s; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * .045 - .5, b.y - b.vy * .045); ctx.stroke(); }
+  }
+}
+const CUT = .75;   // 필살기 컷인 길이(초)
+function drawCutin(t){ // 필살기 컷인: 비스듬한 띠 + 머스탱(그림이 있으면) + 기술 이름
+  if (t > CUT) return;
+  const into = 1 - Math.pow(1 - Math.min(1, t / .16), 3), out = Math.max(0, (t - CUT + .14) / .14), h = 86 * into * (1 - out);
+  if (h < 1) return;
+  ctx.save(); ctx.translate(C, C); ctx.rotate(-.1);
+  ctx.fillStyle = 'rgba(8,8,8,.92)'; ctx.fillRect(-S, -h, S * 2, h * 2);
+  ctx.beginPath(); ctx.rect(-S, -h, S * 2, h * 2); ctx.clip();
+  ctx.strokeStyle = 'rgba(217,180,95,.35)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < 22; i++){ const y = -84 + i * 8, x = ((i * 197 + t * 2600) % 1000) - 500; ctx.moveTo(x, y); ctx.lineTo(x + 90 + i % 5 * 30, y); } ctx.stroke();
+  const im = art.battle || art.calm, slide = (1 - into) * -260 + t * 26;
+  if (im){ const w = 230, sw = im.naturalWidth, sh = Math.min(im.naturalHeight, sw * 172 / w); ctx.drawImage(im, 0, im.naturalHeight * .04, sw, sh, -285 + slide, -86, w, w * sh / sw); }
+  else { ctx.save(); ctx.translate(-175 + slide, 0); ctx.rotate(-Math.PI / 2 + .1); ctx.scale(3.4, 3.4); ctx.fillStyle = 'rgba(217,180,95,.2)'; ctx.fill(SHAPE.player); ctx.strokeStyle = '#d9b45f'; ctx.lineWidth = .8; ctx.stroke(SHAPE.player); ctx.restore(); }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; const tx = -62 + (1 - into) * 320 - t * 14;
+  ctx.fillStyle = '#d9b45f'; ctx.font = '46px "Share Tech Mono",monospace'; ctx.fillText('SKY', tx, -8); ctx.fillText('DOMINANCE', tx, 36);
+  ctx.fillStyle = '#f2f2f2'; ctx.font = '700 16px "Noto Sans KR",sans-serif'; ctx.fillText('전술 공중지배', tx + 2, 64);
+  ctx.strokeStyle = '#d9b45f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-S, -h); ctx.lineTo(S, -h); ctx.moveTo(-S, h); ctx.lineTo(S, h); ctx.stroke();
+  ctx.restore();
+}
+
 /* 필살기 Sky Dominance: 탄환을 지우고, 모든 적에게 조준 마킹을 찍은 뒤 차례로 폭격 */
 const FULL = 360;   // 게이지를 채우는 데 필요한 격추 점수(배율 제외). 낮출수록 자주 쓸 수 있음
 function addCharge(n){
@@ -355,20 +433,21 @@ function addCharge(n){
 }
 function skyDominance(){
   if (g.mode !== 'play' || g.ult || g.charge < FULL) return;
-  g.charge = 0; g.bullets = []; say('ult');
+  g.charge = 0; for (const b of g.bullets) burst(b.x, b.y, 2, 70, WHITE, {m:.4}); g.bullets = []; say('ult'); flash(.3, GOLD); shake(5);
   const marks = g.foes.map(f => ({f, x:f.x, y:f.y}));
   for (let i = 0; i < 9; i++) marks.push(randPoint(R - 30));
-  marks.sort(() => Math.random() - .5).forEach((m, i) => { m.in = i * .025; m.at = .95 + i * .055; });
-  g.ult = {t:0, marks, end:.95 + marks.length * .055 + .25};
+  marks.sort(() => Math.random() - .5).forEach((m, i) => { m.in = CUT - .1 + i * .025; m.at = CUT + .75 + i * .055; });
+  g.ult = {t:0, marks, end:CUT + .75 + marks.length * .055 + .25};
 }
 function updateUlt(dt){
   const u = g.ult; u.t += dt; g.bullets = [];
   for (const m of u.marks) if (!m.done && u.t >= m.at){
     m.done = true;
-    g.fx.push({x:m.x, y:m.y, t:0, m:.45, r:0, beam:true}, {x:m.x, y:m.y, t:0, m:.55, r:52, c:'217,180,95'}, {x:m.x, y:m.y, t:0, m:.35, r:26, c:'255,255,255'});
-    if (m.f && m.f.hp > 0){ m.f.hp = 0; g.score += m.f.pts * mult(); g.lastKill = g.t; g.quiet = 0; }
+    g.fx.push({x:m.x, y:m.y, t:0, m:.5, r:0, beam:true}, {x:m.x, y:m.y, t:0, m:.55, r:46, glow:GOLD}, {x:m.x, y:m.y, t:0, m:.55, r:52, c:'217,180,95'}, {x:m.x, y:m.y, t:0, m:.35, r:26, c:'255,255,255'});
+    burst(m.x, m.y, m.f ? 14 : 7, 230, GOLD, {m:.7}); shake(m.f ? 7 : 4);
+    if (m.f && m.f.hp > 0){ burst(m.x, m.y, 6, 120, WHITE, {m:.9, s:5, shard:true}); V.pops.push({x:m.x, y:m.y, t:0, n:m.f.pts * mult(), c:GOLD}); m.f.hp = 0; g.score += m.f.pts * mult(); g.lastKill = g.t; g.quiet = 0; }
   }
-  if (u.t >= u.end){ g.ult = null; g.inv = Math.max(g.inv, .8); g.spawn = Math.max(g.spawn, .8); say('ultend'); }
+  if (u.t >= u.end){ g.ult = null; flash(.4, GOLD); shake(12); g.fx.push({x:C, y:C, t:0, m:.8, r:R * 1.1, c:GOLD, lw:7}, {x:C, y:C, t:0, m:1, r:R * .8, c:WHITE, lw:2}); for (let i = 0; i < 46; i++){ const q = randPoint(R); burst(q.x, q.y, 1, 45, GOLD, {m:1.6, s:2.2}); } g.inv = Math.max(g.inv, .8); g.spawn = Math.max(g.spawn, .8); say('ultend'); }
 }
 function kill(f){
   addCharge(f.pts);
@@ -376,12 +455,13 @@ function kill(f){
   g.combo = (g.t - g.lastKill < 2.5) ? g.combo + 1 : 1; g.lastKill = g.t;
   g.score += f.pts * mult();
   if (f.ty === 'h') say('heavy'); else if (mult() > m0) say('combo');
+  boom(f); V.pops.push({x:f.x, y:f.y, t:0, n:f.pts * mult(), c:mult() > 1 ? GOLD : WHITE}); if (mult() > m0) V.pop = 1;
   g.fx.push({x:f.x, y:f.y, t:0, m:.5, r:f.r * 2.6, c:'255,255,255'}, {x:f.x, y:f.y, t:0, m:.3, r:f.r * 1.5, c:'217,180,95'});
 }
 const mult = () => Math.min(4, 1 + Math.floor(Math.max(0, g.combo - 1) / 3));
 function hurt(){
   g.hull--; if (g.hull > 0) say(g.hull === 1 ? 'last' : 'hit'); g.flash = .35; g.combo = 0; g.inv = 1.8;
-  g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:'255,255,255'});
+  g.fx.push({x:g.p.x, y:g.p.y, t:0, m:.6, r:95, c:WHITE, lw:4}, {x:g.p.x, y:g.p.y, t:0, m:.4, r:60, glow:WHITE}); burst(g.p.x, g.p.y, 26, 240, GOLD); shake(13); flash(.3, WHITE); V.slow = .14;
   g.bullets = g.bullets.filter(b => dist(b, g.p) > 95);   // 피격 직후 주변 탄환 제거
 }
 function movePlayer(dt){
@@ -418,7 +498,7 @@ function update(dt){
   if (g.mode !== 'play') return;
   g.t += dt; g.cd -= dt; g.flash -= dt; g.inv -= dt;
   const w = wave(), p = g.p;
-  if (w > g.w){ g.w = w; say(w === 3 ? 'warn' : 'wave'); }
+  if (w > g.w){ g.w = w; V.banner = {t:0, a:'WAVE ' + w, b:w === 2 ? '요격기 접근' : w === 3 ? '적 공중전함 접근' : '적 증원 접근'}; say(w === 3 ? 'warn' : 'wave'); }
   g.quiet += dt; if (g.quiet > 10){ g.quiet = 0; say('idle'); }
   if (performance.now() > sayUntil) setFace('battle');
   movePlayer(dt); aimPlayer();
@@ -426,6 +506,7 @@ function update(dt){
   if (firing && g.cd <= 0){
     for (const o of [-5, 5]) g.shots.push({x:p.x + Math.cos(g.aim) * 14 - Math.sin(g.aim) * o, y:p.y + Math.sin(g.aim) * 14 + Math.cos(g.aim) * o, a:g.aim});
     g.cd = g.auto ? AUTO_CD : HAND_CD;
+    g.fx.push({x:p.x + Math.cos(g.aim) * 24, y:p.y + Math.sin(g.aim) * 24, t:0, m:.08, r:15, glow:GOLD});
   }
   if (g.ult) updateUlt(dt);
   // 적 출현
@@ -455,7 +536,7 @@ function update(dt){
     s.x += Math.cos(s.a) * 260 * dt; s.y += Math.sin(s.a) * 260 * dt;
     for (const f of g.foes) if (f.hp > 0 && dist(f, s) < f.r + 3){
       f.hp -= .5; f.hit = .08; s.dead = true;
-      g.fx.push({x:s.x, y:s.y, t:0, m:.2, r:8, c:'217,180,95'});
+      g.fx.push({x:s.x, y:s.y, t:0, m:.2, r:8, c:'217,180,95'}); burst(s.x, s.y, 4, 130, GOLD, {a:s.a + Math.PI, spread:1.6, m:.3, s:1.5});
       if (f.hp <= 0) kill(f);
       break;
     }
@@ -470,11 +551,17 @@ function update(dt){
   }
   g.bullets = g.bullets.filter(inside);
   g.foes = g.foes.filter(f => f.hp > 0);
-  g.fx.forEach(e => e.t += dt); g.fx = g.fx.filter(e => e.t < e.m);
   if (g.hull <= 0) endGame();
 }
 function endGame(){
-  g.mode = 'over'; say(g.score < 1500 ? 'low' : 'high'); g.fire = false; g.keys = {}; g.move = null; document.body.classList.remove('playing'); fit();
+  g.mode = 'over'; say(g.score < 1500 ? 'low' : 'high'); g.fire = false; g.keys = {}; g.move = null;
+  const p = g.p, run = g; shake(16); flash(.4, WHITE); V.slow = .5;
+  for (let i = 0; i < 8; i++) after(i * .08, () => { const x = p.x + (Math.random() - .5) * 46, y = p.y + (Math.random() - .5) * 46; g.fx.push({x, y, t:0, m:.5, r:40, glow:GOLD}, {x, y, t:0, m:.5, r:42, c:WHITE}); burst(x, y, 16, 230, GOLD, {m:.9}); });
+  burst(p.x, p.y, 16, 150, GOLD, {m:1.3, s:8, shard:true}); after(.5, () => g.fx.push({x:p.x, y:p.y, t:0, m:.8, r:190, c:GOLD, lw:5}));
+  setTimeout(() => { if (g === run) showResult(); }, 1300);
+}
+function showResult(){
+  document.body.classList.remove('playing'); fit();
   $('fs').textContent = g.score.toLocaleString();
   $('fmsg').textContent = '';
   $('reg').disabled = g.score <= 0;
@@ -496,6 +583,9 @@ function draw(){
   const bg = ctx.createRadialGradient(C, C, 0, C, C, R);
   bg.addColorStop(0, '#1d1d1d'); bg.addColorStop(1, '#0b0b0b');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+  // 아래로 흐르는 도시 불빛 (고도감). 탄환과 헷갈리지 않게 작고 어둡게
+  for (const o of V.stars){ ctx.fillStyle = `rgba(200,200,200,${.1 + o.z * .16})`; ctx.fillRect((o.x - (g.p.x - C) * .12 * o.z + S) % S, o.y, 1.4, g.ult ? 16 * o.z : 1.4 + o.z * 2); }
+  ctx.translate(V.ox, V.oy);
   // 거리 링 + 십자선
   ctx.strokeStyle = '#4a4a4a99'; ctx.lineWidth = 1;
   for (let i = 1; i <= 4; i++){ ctx.beginPath(); ctx.arc(C, C, R * i / 4, 0, TAU); ctx.stroke(); }
@@ -520,6 +610,14 @@ function draw(){
     ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(g.mouse.x, g.mouse.y, 8, 0, TAU);
     for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(g.mouse.x + a * 5, g.mouse.y + b * 5); ctx.lineTo(g.mouse.x + a * 13, g.mouse.y + b * 13); }
     ctx.stroke();
+  }
+  // 웨이브 알림
+  if (V.banner && !g.ult){
+    const b = V.banner, a = Math.min(1, b.t * 6, (1.5 - b.t) * 3), w = 210 * (1 - Math.pow(1 - Math.min(1, b.t * 3), 3));
+    ctx.globalAlpha = Math.max(0, a) * .85; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#d9b45f'; ctx.font = '54px "Share Tech Mono",monospace'; ctx.fillText(b.a, C, C - 88);
+    ctx.fillStyle = '#e6e6e6'; ctx.font = '700 17px "Noto Sans KR",sans-serif'; ctx.fillText(b.b, C, C - 44);
+    ctx.strokeStyle = '#d9b45f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(C - w, C - 124); ctx.lineTo(C + w, C - 124); ctx.moveTo(C - w, C - 24); ctx.lineTo(C + w, C - 24); ctx.stroke(); ctx.globalAlpha = 1;
   }
   // 적
   for (const f of g.foes){
@@ -546,13 +644,23 @@ function draw(){
     }
   }
   // 아군 포탄
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(217,180,95,.28)'; ctx.beginPath();
+  for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 22, s.y - Math.sin(s.a) * 22); ctx.lineTo(s.x, s.y); } ctx.stroke();
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#f0cf80'; ctx.beginPath();
   for (const s of g.shots){ ctx.moveTo(s.x - Math.cos(s.a) * 11, s.y - Math.sin(s.a) * 11); ctx.lineTo(s.x, s.y); } ctx.stroke();
   // 폭발
   for (const e of g.fx) if (e.beam){ // 상공에서 떨어지는 포격
-    const v = 1 - e.t / e.m; ctx.fillStyle = `rgba(217,180,95,${v * .55})`; ctx.fillRect(e.x - 9 * v, 0, 18 * v, e.y); ctx.fillStyle = `rgba(255,255,255,${v})`; ctx.fillRect(e.x - 2.5 * v, 0, 5 * v, e.y);
+    const v = 1 - e.t / e.m; ctx.fillStyle = `rgba(217,180,95,${v * .2})`; ctx.fillRect(e.x - 22 * v, 0, 44 * v, e.y); ctx.fillStyle = `rgba(217,180,95,${v * .55})`; ctx.fillRect(e.x - 9 * v, 0, 18 * v, e.y); ctx.fillStyle = `rgba(255,255,255,${v})`; ctx.fillRect(e.x - 2.5 * v, 0, 5 * v, e.y);
   }
-  for (const e of g.fx){ const u = e.t / e.m; ctx.strokeStyle = `rgba(${e.c},${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
+  for (const e of g.fx) if (e.glow) glow(e.x, e.y, e.r * (1 + e.t / e.m * .6), e.glow, 1 - e.t / e.m);
+  drawBits();
+  for (const e of g.fx) if (e.c){ const u = 1 - Math.pow(1 - e.t / e.m, 2); ctx.strokeStyle = `rgba(${e.c},${1 - e.t / e.m})`; ctx.lineWidth = e.lw || 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * u, 0, TAU); ctx.stroke(); }
+  if (g.mode === 'play'){ const full = g.charge >= FULL; glow(p.x, p.y, full ? 46 + Math.sin(g.t * 6) * 8 : 34, GOLD, full ? .55 : .22); }   // 필살기가 준비되면 금빛 오라
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+  // 점수 표시
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '17px "Share Tech Mono",monospace';
+  for (const o of V.pops){ ctx.fillStyle = `rgba(${o.c},${1 - o.t / .8})`; ctx.fillText('+' + o.n, o.x, o.y - 16 - o.t * 34); }
   // 플레이어 전함
   if (g.mode !== 'over' && !(g.inv > 0 && Math.floor(g.t * 12) % 2)){
     ship(SHAPE.player, p.x, p.y, g.aim, '#d9b45f', '40');
@@ -562,8 +670,11 @@ function draw(){
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, TAU); ctx.fill();
   }
   // 적 탄환 (항상 맨 위)
+  for (const b of g.bullets) glow(b.x, b.y, 13, WHITE, .4);
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 5.5, b.y); ctx.arc(b.x, b.y, 5.5, 0, TAU); } ctx.fill();
   ctx.fillStyle = '#0a0a0a'; ctx.beginPath(); for (const b of g.bullets){ ctx.moveTo(b.x + 2.4, b.y); ctx.arc(b.x, b.y, 2.4, 0, TAU); } ctx.fill();
+  if (V.flash > 0){ ctx.fillStyle = `rgba(${V.flashC},${V.flash})`; ctx.fillRect(-40, -40, S + 80, S + 80); }
+  if (g.ult) drawCutin(g.ult.t);
   ctx.restore();
   // 외곽 테두리 + 방위 눈금
   ctx.strokeStyle = g.flash > 0 ? '#ffffff' : '#7a7a7a'; ctx.lineWidth = g.flash > 0 ? 4 : 1.5;
@@ -573,10 +684,10 @@ function draw(){
     const a = d * Math.PI / 180, o = R + (d % 30 ? 5 : 11);
     ctx.beginPath(); ctx.moveTo(C + Math.cos(a) * R, C + Math.sin(a) * R); ctx.lineTo(C + Math.cos(a) * o, C + Math.sin(a) * o); ctx.stroke();
   }
-  if (g.ult){ ctx.fillStyle = '#d9b45f'; ctx.font = '24px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('SKY DOMINANCE', 14, 12); }
+  if (g.ult && g.ult.t > CUT){ ctx.fillStyle = '#d9b45f'; ctx.font = '24px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('SKY DOMINANCE', 14, 12); }
   // 연속 격추 배율
   if (g.mode === 'play' && mult() > 1 && g.t - g.lastKill < 2.5){
-    ctx.fillStyle = '#d9b45f'; ctx.font = '26px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
+    ctx.fillStyle = '#d9b45f'; ctx.font = Math.round(28 + V.pop * 26) + 'px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('x' + mult(), S - 14, 12);
   }
   // HUD
   $('hs').textContent = g.score.toLocaleString();
@@ -587,7 +698,7 @@ function draw(){
   $('ultT').textContent = g.ult ? '폭격 중' : on ? '발동!' : Math.floor(c * 100) + '%';
 }
 let last = performance.now();
-(function frame(now){ const dt = Math.min(.033, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frame); })(last);
+(function frame(now){ const dt = Math.min(.033, (now - last) / 1000); last = now; V.slow = Math.max(0, V.slow - dt); const sd = V.slow > 0 && !CALM ? dt * .3 : dt; update(sd); updateFx(sd); draw(); requestAnimationFrame(frame); })(last);
 
 /* ---------- 랭킹 (Supabase REST) ---------- */
 async function api(path, opt = {}){

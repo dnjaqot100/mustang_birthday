@@ -872,9 +872,9 @@ function drawIntro(dt){
         const m = t - .15 - i * .03; if (m > 0){ const z = (1 + Math.max(0, 1 - m / .3) * 1.8) * (ty === 'h' ? 40 : 24) * sc; q.save(); q.translate(x, y); q.rotate(Math.max(0, 1 - m / .3)); q.strokeStyle = '#d9b45f'; q.lineWidth = 2; q.beginPath(); for (const [a, b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ q.moveTo(a * z, b * z * .5); q.lineTo(a * z, b * z); q.lineTo(a * z * .5, b * z); } q.stroke(); q.restore(); }
       } else {
         const a = Math.max(0, 1 - v / .55), e = ease(v / .7); q.globalCompositeOperation = 'lighter';
-        q.fillStyle = `rgba(217,180,95,${a * .22})`; q.fillRect(x - 34 * a, -20, 68 * a, y + 20); q.fillStyle = `rgba(217,180,95,${a * .6})`; q.fillRect(x - 13 * a, -20, 26 * a, y + 20); q.fillStyle = `rgba(255,255,255,${a})`; q.fillRect(x - 4 * a, -20, 8 * a, y + 20);
-        ig(x, y, u * .16 * (1 + v), GOLD, 1 - v / .9);
-        q.strokeStyle = `rgba(217,180,95,${Math.max(0, 1 - v / .8)})`; q.lineWidth = 2; q.beginPath(); q.arc(x, y, u * .15 * e, 0, TAU); q.stroke();
+        q.fillStyle = `rgba(255,52,44,${a * .3})`; q.fillRect(x - 34 * a, -20, 68 * a, y + 20); q.fillStyle = `rgba(255,52,44,${a * .75})`; q.fillRect(x - 13 * a, -20, 26 * a, y + 20); q.fillStyle = `rgba(255,255,255,${a})`; q.fillRect(x - 4 * a, -20, 8 * a, y + 20);
+        ig(x, y, u * .16 * (1 + v), RED, 1 - v / .9);
+        q.strokeStyle = `rgba(255,52,44,${Math.max(0, 1 - v / .8)})`; q.lineWidth = 2; q.beginPath(); q.arc(x, y, u * .15 * e, 0, TAU); q.stroke();
         q.beginPath(); for (let j = 0; j < 14; j++){ const w = rnd(i * 20 + j) * TAU, l = u * (.05 + rnd(i * 20 + j, 2) * .15) * e; q.moveTo(x + Math.cos(w) * l, y + Math.sin(w) * l); q.lineTo(x + Math.cos(w) * l * 1.16, y + Math.sin(w) * l * 1.16); } q.stroke(); q.globalCompositeOperation = 'source-over';
       }
     }
